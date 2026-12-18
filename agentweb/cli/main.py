@@ -113,7 +113,12 @@ def security_scan(config: str = ConfigOpt) -> None:
     for f in report.findings:
         if f.severity.rank >= 2:
             where = f.location.url or f.location.file
-            typer.echo(f"  [{f.severity.value}] {f.stage.value} {f.rule_id}: {f.evidence} @ {where} (fp {f.fingerprint})")
+            label = f.stage.value
+            if f.stage.value == "source":
+                label += ", in representation" if f.propagated_to_representation else ", not in representation"
+            if f.accepted:
+                label += ", accepted"
+            typer.echo(f"  [{f.severity.value}] ({label}) {f.rule_id}: {f.evidence} @ {where} (fp {f.fingerprint})")
     typer.echo("not executed: " + ", ".join(n["check"] for n in report.coverage["not_executed"]))
     typer.echo(f"reports: {report_dir(cfg, base)}")
     if report.blocked:
