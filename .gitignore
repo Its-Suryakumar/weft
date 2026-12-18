@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# AgentWeb workspace: source cache, security reports, approval records.
+.agentweb/
+# Default build output (unapproved staging) and approved snapshot.
+agentweb-output/
+agentweb-public/
