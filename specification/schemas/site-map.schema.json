@@ -1,0 +1,262 @@
+{
+  "$defs": {
+    "NavItem": {
+      "additionalProperties": false,
+      "properties": {
+        "page_id": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Id"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "url"
+      ],
+      "title": "NavItem",
+      "type": "object"
+    },
+    "OutlineItem": {
+      "additionalProperties": false,
+      "properties": {
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Verbatim prefix (at most 200 characters, cut at a word boundary) of the original text, for routing without fetching the page. Not a summary.",
+          "title": "Excerpt"
+        },
+        "heading": {
+          "title": "Heading",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "heading",
+        "level"
+      ],
+      "title": "OutlineItem",
+      "type": "object"
+    },
+    "SiteMapEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "items": {
+            "maxLength": 200,
+            "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+            "type": "string"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Sha256",
+          "type": "string"
+        },
+        "depth": {
+          "minimum": 0,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Verbatim prefix (at most 200 characters, cut at a word boundary) of the original text, for routing without fetching the page. Not a summary.",
+          "title": "Excerpt"
+        },
+        "href": {
+          "description": "Page document location, relative to the site-map document.",
+          "title": "Href",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 200,
+          "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "outline": {
+          "items": {
+            "$ref": "#/$defs/OutlineItem"
+          },
+          "title": "Outline",
+          "type": "array"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "sha256": {
+          "description": "SHA-256 of the page document bytes.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source_modified_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Modified At"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "href",
+        "sha256",
+        "depth",
+        "content_sha256"
+      ],
+      "title": "SiteMapEntry",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/Its-Suryakumar/agentweb/blob/main/specification/schemas/site-map.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agentweb_version": {
+      "title": "Agentweb Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "navigation": {
+      "items": {
+        "$ref": "#/$defs/NavItem"
+      },
+      "title": "Navigation",
+      "type": "array"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/SiteMapEntry"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "root": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Root"
+    },
+    "site_url": {
+      "title": "Site Url",
+      "type": "string"
+    },
+    "type": {
+      "const": "site-map",
+      "default": "site-map",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "agentweb_version",
+    "site_url",
+    "generated_at",
+    "pages"
+  ],
+  "title": "AgentWeb site-map (format 0.1)",
+  "type": "object"
+}
