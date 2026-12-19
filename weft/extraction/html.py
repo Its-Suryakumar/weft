@@ -66,9 +66,21 @@ def text_of(tag: Tag) -> str:
             continue
         if isinstance(el, NavigableString):
             parts.append(str(el))
-        elif isinstance(el, Tag) and (el.name == "br" or el.name not in INLINE_TAGS):
+        elif isinstance(el, Tag) and (el.name == "br" or el.name not in INLINE_TAGS or _follows_element(el)):
             parts.append(" ")
     return clean_text("".join(parts))
+
+
+def _follows_element(tag: Tag) -> bool:
+    """True when ``tag`` directly follows another element with no text between them.
+
+    ``<span>Engineer</span><span>Chennai</span>`` is usually laid out as two
+    items by CSS; without a separator the words would run together.
+    """
+    prev = tag.previous_sibling
+    while isinstance(prev, Comment):
+        prev = prev.previous_sibling
+    return isinstance(prev, Tag)
 
 
 def slugify(text: str, fallback: str = "section") -> str:
@@ -218,6 +230,8 @@ class _SectionBuilder:
             if name in HEADINGS:
                 self.heading(child)
             elif name in INLINE_TAGS and not _has_block_descendant(child):
+                if self.buffer and _follows_element(child):
+                    self.buffer.append(" ")
                 self.buffer.append(" " if name == "br" else _inline_raw(child))
                 self.collect_links(child)
             elif name in BLOCK_HANDLED:
@@ -293,6 +307,22 @@ class _SectionBuilder:
 def _inline_raw(tag: Tag) -> str:
     """Inline text keeping surrounding whitespace semantics of the source."""
     return "".join(str(s) for s in tag.strings)
+
+
+def _anchor_sections(root: Section) -> dict[str, str]:
+    """Map heading HTML ids (and ``text:<heading>``) to section ids."""
+    out: dict[str, str] = {}
+
+    def walk(section: Section) -> None:
+        for child in section.sections:
+            if child.anchor_url and "#" in child.anchor_url:
+                out.setdefault(child.anchor_url.rsplit("#", 1)[1], child.id)
+            if child.heading:
+                out.setdefault("text:" + child.heading, child.id)
+            walk(child)
+
+    walk(root)
+    return out
 
 
 def _has_block_descendant(tag: Tag, exclude: set[str] | None = None) -> bool:
@@ -386,13 +416,25 @@ def extract_page(
             tag.decompose()
 
     body = soup.find("body") or soup
+    page_url = normalize_url(url) or url
     navigation: list[NavItem] = []
+    target_ids: list[str] = []  # in-page sections the site's own navigation points to
     for nav in body.find_all("nav"):
         for a in nav.find_all("a", href=True):
-            nav_url = normalize_url(str(a["href"]), base=url)
+            href = str(a["href"]).strip()
             text = text_of(a)
-            if nav_url and text and same_site(nav_url) and all(n.url != nav_url for n in navigation):
+            fragment = href.split("#", 1)[1] if "#" in href else ""
+            nav_url = normalize_url(href, base=url)
+            if not nav_url or not text or not same_site(nav_url):
+                continue
+            if fragment and nav_url == page_url:
+                nav_url = f"{page_url}#{fragment}"
+                if fragment not in target_ids:
+                    target_ids.append(fragment)
+            if all(n.url != nav_url for n in navigation):
                 navigation.append(NavItem(text=text, url=nav_url))
+
+    targets = [t for t in (body.find(id=i) for i in target_ids) if t is not None and not t.find_parent("nav")]
 
     root: Tag = body  # type: ignore[assignment]
     mains = body.find_all("main") or body.find_all(attrs={"role": "main"})
@@ -401,19 +443,50 @@ def extract_page(
         root = mains[0]
     elif not mains and len(articles) == 1:
         root = articles[0]
+
+    # Content the site's navigation links to but that lives outside the chosen
+    # root (for example a contact section inside <footer>) is still content.
+    extra_roots = [
+        t for t in targets
+        if t is not root and root not in t.parents and t not in root.parents
+    ]
+    extra_roots = [t for t in extra_roots if not any(o in t.parents for o in extra_roots)]
+
     # Inside <main>/<article> only navigation and asides are chrome. At <body>
-    # level headers/footers are site chrome too, unless a header holds the <h1>.
+    # level headers/footers are site chrome too, unless a header holds the <h1>
+    # or the element is a navigation target.
     chrome_tags = ("nav", "aside") if root.name != "body" else CHROME_TAGS
-    for chrome in root.find_all(chrome_tags):
-        if chrome.decomposed:
-            continue
-        if chrome.name == "header" and chrome.find("h1"):
-            continue
-        chrome.decompose()
+    for container in [root, *extra_roots]:
+        for chrome in container.find_all(chrome_tags):
+            if chrome.decomposed:
+                continue
+            if chrome.name == "header" and chrome.find("h1"):
+                continue
+            if any(t is chrome or chrome in t.parents or t in chrome.parents for t in targets):
+                if chrome.name not in ("nav", "aside"):
+                    continue
+            chrome.decompose()
 
     builder = _SectionBuilder(url, same_site)
     builder.walk(root)
     builder.flush()
+    for extra in extra_roots:
+        builder.walk(extra)
+        builder.flush()
+
+    # Point in-page navigation entries at the section they open with.
+    anchors = _anchor_sections(builder.root)
+    for item in navigation:
+        if "#" in item.url:
+            target = body.find(id=item.url.split("#", 1)[1])
+            heading = None
+            if target is not None:
+                heading = target if target.name in HEADINGS else target.find(HEADINGS)
+            if heading is not None:
+                hid = heading.get("id") or (heading.find(id=True) or {}).get("id")
+                item.section_id = anchors.get(str(hid)) if hid else None
+                if item.section_id is None:
+                    item.section_id = anchors.get("text:" + text_of(heading))
 
     sections: list[Section] = []
     if builder.root.blocks:

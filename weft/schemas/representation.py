@@ -202,8 +202,9 @@ class SiteMapEntry(StrictModel):
 
 class NavItem(StrictModel):
     text: str
-    url: str
+    url: str = Field(description="Target URL; in-page links keep their #fragment.")
     page_id: PageId | None = None
+    section_id: str | None = Field(default=None, description="Section an in-page link opens, when resolved.")
 
 
 class SiteMap(StrictModel):

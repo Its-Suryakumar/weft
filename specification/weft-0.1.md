@@ -67,7 +67,9 @@ origin serving the files (HTTPS). Signatures are out of scope for 0.1.
 - `content_sha256`: hash of the canonical extracted content (changes only when content changes)
 - `source_modified_at`: when known
 
-`navigation[]` records the home page's `<nav>` links (`text`, `url`, `page_id`).
+`navigation[]` records the home page's `<nav>` links (`text`, `url`, `page_id`,
+`section_id`). In-page links keep their `#fragment`, and `section_id` names the
+section they open.
 
 ## 5. Page document (`type: "page"`)
 
@@ -123,7 +125,9 @@ menu, not containment.
 ## 7. What is excluded from extraction
 
 Scripts, styles, forms, iframes and site chrome (`nav`, `aside`, plus
-body-level `header`/`footer`) are excluded. So are **hidden elements**
+body-level `header`/`footer`) are excluded. Exception: an element that the
+site's own navigation links to (for example `<footer id="contact">` targeted by
+`href="#contact"`) is treated as content, even outside `<main>`. So are **hidden elements**
 (`hidden`, `aria-hidden="true"`, inline `display:none` or `visibility:hidden`)
 and HTML comments, because a human reader does not see them and they are a
 common carrier for indirect prompt injection. Pages marked `noindex` (meta

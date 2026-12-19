@@ -17,11 +17,25 @@
           "default": null,
           "title": "Page Id"
         },
+        "section_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Section an in-page link opens, when resolved.",
+          "title": "Section Id"
+        },
         "text": {
           "title": "Text",
           "type": "string"
         },
         "url": {
+          "description": "Target URL; in-page links keep their #fragment.",
           "title": "Url",
           "type": "string"
         }

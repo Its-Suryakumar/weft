@@ -105,3 +105,48 @@ def test_body_without_main_keeps_header_with_h1():
     ex = extract_page(html, BASE + "/", _same_site)
     assert ex.sections[0].heading == "Title"
     assert ex.sections[0].blocks[0].text == "Body text."
+
+
+# Patterns found on a real Next.js single-page portfolio (first live test run).
+SPA = """<html><body>
+<header><nav aria-label="Sections"><a href="#exp"><span aria-hidden="true">01</span> Experience</a>
+<a href="#contact">Contact</a></nav></header>
+<nav id="mobile" aria-label="Sections"><a href="#exp">Experience</a><a href="#contact">Contact</a></nav>
+<main><section id="top"><div><span>Engineer and researcher</span><span>Example City</span></div>
+<h1>Pat Example</h1></section>
+<section id="exp"><header><h2 id="exp-title">Experience</h2></header><p>Built things.</p>
+<p>3<!-- --> papers · <b>W</b>ord</p></section></main>
+<footer id="contact"><h2 id="contact-title">Contact</h2><p>Write to me.</p>
+<a href="https://orcid.org/0000-0000-0000-0000">ORCID</a></footer>
+<footer id="legal"><p>Copyright notice</p></footer>
+</body></html>"""
+
+
+def _spa():
+    return extract_page(SPA, BASE + "/", _same_site)
+
+
+def test_navigation_target_outside_main_is_content():
+    ex = _spa()
+    headings = [s.heading for s in _all_sections(ex.sections)]
+    assert "Contact" in headings
+    contact = next(s for s in _all_sections(ex.sections) if s.heading == "Contact")
+    assert contact.blocks[0].text == "Write to me."
+    assert any(link.url.startswith("https://orcid.org/") and link.section_id == contact.id for link in ex.links)
+    assert "Copyright notice" not in str([s.model_dump() for s in ex.sections]), "un-referenced footer is chrome"
+
+
+def test_in_page_navigation_keeps_fragments_and_sections():
+    ex = _spa()
+    assert [(n.text, n.url, n.section_id) for n in ex.navigation] == [
+        ("Experience", BASE + "/#exp", "exp-title"),
+        ("Contact", BASE + "/#contact", "contact-title"),
+    ]
+
+
+def test_adjacent_inline_elements_are_separated():
+    ex = _spa()
+    intro = ex.sections[0]
+    assert intro.id == "intro" and intro.blocks[0].text == "Engineer and researcher Example City"
+    exp = next(s for s in _all_sections(ex.sections) if s.heading == "Experience")
+    assert exp.blocks[1].text == "3 papers · Word", "no space inside a word split across elements"

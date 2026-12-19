@@ -306,7 +306,9 @@ class RepresentationBuilder:
                     site_description = ex.description
                     site_language = ex.language
                     navigation = [
-                        NavItem(text=n.text, url=n.url, page_id=url_to_id.get(n.url)) for n in ex.navigation
+                        NavItem(text=n.text, url=n.url, page_id=url_to_id.get(n.url.split("#", 1)[0]),
+                                section_id=n.section_id)
+                        for n in ex.navigation
                     ]
 
             site_map = SiteMap(
