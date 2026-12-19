@@ -120,4 +120,4 @@ agentweb schema        # regenerate JSON Schemas after changing models
 
 ## License
 
-Not yet chosen. See the open question in [CONTRIBUTING.md](CONTRIBUTING.md).
+Licensed under the [Apache License, Version 2.0](LICENSE).

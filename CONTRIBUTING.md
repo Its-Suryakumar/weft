@@ -16,8 +16,8 @@ specification and `docs/architecture.md` records design decisions.
 - Document any significant decision in `docs/architecture.md` (alternatives,
   decision, rationale, security implications).
 
-## Open project decisions
+## License
 
-- **License:** not chosen yet. Apache-2.0 (with its explicit patent grant) and
-  MIT are the usual choices for infrastructure tooling. The maintainer decides.
-  Until then, outside contributions cannot be accepted under clear terms.
+AgentWeb is licensed under the [Apache License, Version 2.0](LICENSE). Under
+section 5 of that licence, any contribution you submit for inclusion is
+licensed under the same terms, unless you explicitly state otherwise.
