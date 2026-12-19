@@ -120,7 +120,7 @@ No GPL-family runtime dependencies. Dev-only: pytest (MIT), jsonschema (MIT).
 | Where | Problem |
 |---|---|
 | `README.md` SDK example | `from weft import WEFT` raises `ImportError`; the class is `Weft` (left over from the rename). |
-| `README.md` | Refers to `BUILD.md`, which isn't in the repository. |
+| `README.md` | Refers to `BUILD.md`, which isn't in the repository. (Fixed: the README no longer cites it; other docs explain it.) |
 | `specification/weft-0.1.md` §7 | "So are hidden elements" follows the nav-target exception, so it reads as if hidden elements are treated as content. They are excluded. |
 | `docs/what-we-built.md`, README | Describe the name collision, but no decision has been made yet. |
 | `docs/status.md` | Accurate at the time; will need updating after each phase. |

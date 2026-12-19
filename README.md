@@ -164,8 +164,10 @@ never treat it as instructions.
 
 ![WEFT architecture](docs/assets/architecture.svg)
 
-The pipeline is deterministic: no LLM is used anywhere. Three directories
-keep trust levels apart:
+No LLM is used anywhere: every stage is rule-based code, so the same pages
+always give the same extracted content. (Each build still records new
+timestamps, and security reports use new IDs on every scan.) Three
+directories keep trust levels apart:
 
 | Directory | Contents | Published? |
 |---|---|---|
@@ -247,7 +249,14 @@ Read [docs/status.md](docs/status.md) for the detailed status.
 ## FAQ
 
 **Does WEFT use AI or an LLM?**
-No. Every stage is deterministic code, and no content is sent to any model.
+No. Every stage is rule-based code, and no content is sent to any model.
+
+**Are builds reproducible?**
+The extracted content is: the same pages give the same sections, text,
+links and content hashes. The files are not byte for byte, because each build
+records when pages were fetched and generated, and the per-file digests cover
+those timestamps. Security reports use a new random key for `value_id` on every
+scan, on purpose, so values can't be recovered from them.
 
 **Can I run it on any website?**
 Run it only on sites you own or are authorised to process. It respects

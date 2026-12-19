@@ -8,6 +8,9 @@ sites ([multi-site validation](test-runs/2026-12-19-multisite/README.md)).
 Milestone 6 (AI) has not started. Of milestone 7, the extraction-fidelity
 validation is done; the agent benchmark (raw HTML vs WEFT) is not.
 
+`BUILD.md` was the project's original internal specification. It is not
+published; references to its sections are kept for traceability.
+
 ## In one paragraph
 
 WEFT is a Python command-line tool and library. Given a website URL, it crawls

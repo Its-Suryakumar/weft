@@ -4,6 +4,9 @@ This document covers four things: how the v0.1 implementation is put together,
 a critical review of `BUILD.md`, the decisions taken for the unresolved items
 in BUILD.md §18, and how WEFT compares with existing work.
 
+`BUILD.md` was the project's original internal specification. It is not
+published; references to its sections are kept for traceability.
+
 ## 1. Pipeline as implemented
 
 ```

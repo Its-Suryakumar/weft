@@ -198,7 +198,7 @@ two seconds. Cut or speed up the waits in editing.
 | 36–55 s | Steps 6–6b: scan passes, then the pasted database URL is blocked | "Before anything is published, it scans for leaked secrets. A critical or high-severity leak blocks publishing." |
 | 55–62 s | Step 6c–7: fixed, gate passes, `publish` | "Fix it, and only the approved snapshot is published." |
 | 62–80 s | Step 8: two agent questions and answers | "An agent that knows only the URL finds the right section and cites its source." |
-| 80–90 s | The pipeline diagram (`docs/assets/pipeline.svg`) | "Deterministic, no LLM in the pipeline. Pre-alpha: HTTP only, no JavaScript rendering yet." |
+| 80–90 s | The pipeline diagram (`docs/assets/pipeline.svg`) | "Rule-based, no LLM in the pipeline. Pre-alpha: HTTP only, no JavaScript rendering yet." |
 
 Do not record a real site unless you own it or have permission, and do not
 show real secrets: the demo's database URL is fake and its host is on the

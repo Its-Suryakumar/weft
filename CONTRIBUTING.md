@@ -1,11 +1,13 @@
 # Contributing
 
-WEFT is at an early stage. `BUILD.md` is the authoritative project
-specification and `docs/architecture.md` records design decisions.
+WEFT is at an early stage. The [format specification](specification/weft-0.1.md)
+and `docs/architecture.md` (design decisions) are the reference documents.
+`BUILD.md`, cited in some docs and code comments, was the original internal
+specification; it is not published.
 
 ## Ground rules
 
-- Keep the core deterministic: no LLM or network dependency in discovery,
+- Keep the core rule-based: no LLM or network dependency in discovery,
   extraction, generation, validation or the default security scan.
 - Treat crawled content as untrusted everywhere.
 - Never commit real credentials. Tests build synthetic secrets at runtime

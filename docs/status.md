@@ -3,6 +3,9 @@
 Last updated: 2026-12-19. Evidence is the automated test suite (`pytest`) unless
 stated otherwise.
 
+`BUILD.md` was the project's original internal specification. It is not
+published; references to its sections are kept for traceability.
+
 ## BUILD.md §22: Version 1 success criteria
 
 | # | Criterion | Status | Evidence / gap |
