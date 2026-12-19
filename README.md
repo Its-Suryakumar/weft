@@ -9,7 +9,7 @@
 can read directly, and checks it for leaked secrets before anything is
 published.**
 
-<!-- Poster: add docs/assets/poster.png here when it is ready. -->
+<p align="center"><img src="docs/assets/poster.svg" width="900" alt="WEFT poster. An eight-step pipeline turns a website into JSON for AI agents; a security gate blocks publishing on a critical or high-severity leak. Results: 1 to 38 of 38 pages (MkDocs), 80.7% to 99.7% text captured (Pelican), 0% to 100% headings found (Sphinx)."></p>
 
 **Contents:**
 - [The problem](#the-problem)
