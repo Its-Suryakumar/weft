@@ -57,8 +57,27 @@
             }
           ],
           "default": null,
-          "description": "From article:modified_time or Last-Modified, when available.",
+          "description": "When the source says the page last changed, if it says so.",
           "title": "Source Modified At"
+        },
+        "source_modified_basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "meta",
+                "json-ld",
+                "http",
+                "sitemap"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where source_modified_at came from: article:modified_time meta tag, JSON-LD dateModified, HTTP Last-Modified, or the sitemap's lastmod (first available, in that order).",
+          "title": "Source Modified Basis"
         }
       },
       "required": [
@@ -176,6 +195,7 @@
       "additionalProperties": false,
       "properties": {
         "items": {
+          "description": "Each item's own text, excluding any nested lists.",
           "items": {
             "type": "string"
           },
@@ -186,6 +206,17 @@
           "default": false,
           "title": "Ordered",
           "type": "boolean"
+        },
+        "sublists": {
+          "description": "Nested lists per item: empty when the list has no nesting, otherwise one entry per item.",
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ListBlock"
+            },
+            "type": "array"
+          },
+          "title": "Sublists",
+          "type": "array"
         },
         "type": {
           "const": "list",
@@ -304,6 +335,23 @@
       "additionalProperties": false,
       "description": "A heading-delimited region of a page. ``level`` 0 is content before the first heading.",
       "properties": {
+        "anchor_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "heading",
+                "container"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "'heading': the fragment is the heading's own id. 'container': the heading has no id, so the fragment is the nearest enclosing element with one; it starts at or before this section.",
+          "title": "Anchor Kind"
+        },
         "anchor_url": {
           "anyOf": [
             {
@@ -314,7 +362,7 @@
             }
           ],
           "default": null,
-          "description": "Source URL with fragment when the heading carries an HTML id.",
+          "description": "Source URL with a fragment pointing at this section, when one exists.",
           "title": "Anchor Url"
         },
         "blocks": {
@@ -480,7 +528,19 @@
           "default": null,
           "title": "Caption"
         },
+        "header_rows": {
+          "description": "Header rows as in the source, with rowspan/colspan expanded. Set only when there are 2 or more.",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Header Rows",
+          "type": "array"
+        },
         "headers": {
+          "description": "One label per column. With several header rows, labels are joined top-down with ' / '.",
           "items": {
             "type": "string"
           },
@@ -488,6 +548,7 @@
           "type": "array"
         },
         "rows": {
+          "description": "Body rows; cells spanning rows or columns are repeated in each position.",
           "items": {
             "items": {
               "type": "string"

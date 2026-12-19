@@ -124,16 +124,28 @@ def _flatten(sections: list[dict]) -> list[dict]:
     return out
 
 
+def _list_lines(block: dict, indent: str = "") -> list[str]:
+    lines = []
+    sublists = block.get("sublists") or []
+    for i, item in enumerate(block["items"]):
+        lines.append(indent + item)
+        for sub in sublists[i] if i < len(sublists) else []:
+            lines.extend(_list_lines(sub, indent + "  "))
+    return lines
+
+
 def _section_text(section: dict, nested: bool = True) -> str:
     parts = []
     for b in section.get("blocks", []):
         if b["type"] in ("paragraph", "quote", "code"):
             parts.append(b["text"])
         elif b["type"] == "list":
-            parts.extend(b["items"])
+            parts.extend(_list_lines(b))
         elif b["type"] == "table":
             if b.get("caption"):
                 parts.append(b["caption"])
+            if b.get("headers"):
+                parts.append(" | ".join(b["headers"]))
             parts.extend(" | ".join(row) for row in b["rows"])
         elif b["type"] == "image" and b.get("alt"):
             parts.append(f"[image: {b['alt']}]")

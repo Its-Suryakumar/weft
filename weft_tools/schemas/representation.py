@@ -54,14 +54,27 @@ class ParagraphBlock(StrictModel):
 class ListBlock(StrictModel):
     type: Literal["list"] = "list"
     ordered: bool = False
-    items: list[str]
+    items: list[str] = Field(description="Each item's own text, excluding any nested lists.")
+    sublists: list[list[ListBlock]] = Field(
+        default_factory=list,
+        description="Nested lists per item: empty when the list has no nesting, otherwise one entry per item.",
+    )
 
 
 class TableBlock(StrictModel):
     type: Literal["table"] = "table"
     caption: str | None = None
-    headers: list[str] = Field(default_factory=list)
-    rows: list[list[str]] = Field(default_factory=list)
+    headers: list[str] = Field(
+        default_factory=list,
+        description="One label per column. With several header rows, labels are joined top-down with ' / '.",
+    )
+    header_rows: list[list[str]] = Field(
+        default_factory=list,
+        description="Header rows as in the source, with rowspan/colspan expanded. Set only when there are 2 or more.",
+    )
+    rows: list[list[str]] = Field(
+        default_factory=list, description="Body rows; cells spanning rows or columns are repeated in each position."
+    )
 
 
 class CodeBlock(StrictModel):
@@ -96,7 +109,12 @@ class Section(StrictModel):
     heading: str | None = None
     level: int = Field(ge=0, le=6)
     anchor_url: str | None = Field(
-        default=None, description="Source URL with fragment when the heading carries an HTML id."
+        default=None, description="Source URL with a fragment pointing at this section, when one exists."
+    )
+    anchor_kind: Literal["heading", "container"] | None = Field(
+        default=None,
+        description="'heading': the fragment is the heading's own id. 'container': the heading has no id, so the "
+        "fragment is the nearest enclosing element with one; it starts at or before this section.",
     )
     blocks: list[ContentBlock] = Field(default_factory=list)
     sections: list[Section] = Field(default_factory=list)
@@ -137,7 +155,12 @@ class Source(StrictModel):
 class Freshness(StrictModel):
     extracted_at: datetime
     source_modified_at: datetime | None = Field(
-        default=None, description="From article:modified_time or Last-Modified, when available."
+        default=None, description="When the source says the page last changed, if it says so."
+    )
+    source_modified_basis: Literal["meta", "json-ld", "http", "sitemap"] | None = Field(
+        default=None,
+        description="Where source_modified_at came from: article:modified_time meta tag, JSON-LD dateModified, "
+        "HTTP Last-Modified, or the sitemap's lastmod (first available, in that order).",
     )
     content_sha256: SHA256 = Field(description="SHA-256 of the canonical extracted content.")
 

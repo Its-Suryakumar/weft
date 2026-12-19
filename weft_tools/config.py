@@ -63,6 +63,31 @@ class CrawlConfig(_Strict):
     )
 
 
+class ExtractionConfig(_Strict):
+    exclude_selectors: list[str] = Field(
+        default_factory=list,
+        description=(
+            "CSS selectors for visible elements that are decoration, not content (for example section "
+            "numbers or a footer colophon). Matching elements are left out of the representation. The "
+            "security scan still sees them in the raw HTML."
+        ),
+    )
+
+    @field_validator("exclude_selectors")
+    @classmethod
+    def _valid_selectors(cls, v: list[str]) -> list[str]:
+        import soupsieve
+
+        for selector in v:
+            if not selector.strip():
+                raise ValueError("exclude_selectors entries must not be empty")
+            try:
+                soupsieve.compile(selector)
+            except soupsieve.SelectorSyntaxError as exc:
+                raise ValueError(f"invalid CSS selector {selector!r}: {exc}") from exc
+        return v
+
+
 class ClassificationRule(_Strict):
     pattern: str = Field(description="Path glob, e.g. '/internal/*'.")
     level: Classification
@@ -101,6 +126,7 @@ class SecurityConfig(_Strict):
 class WeftConfig(_Strict):
     site: SiteConfig
     crawl: CrawlConfig = Field(default_factory=CrawlConfig)
+    extraction: ExtractionConfig = Field(default_factory=ExtractionConfig)
     classification: list[ClassificationRule] = Field(default_factory=list)
     output: OutputConfig = Field(default_factory=OutputConfig)
     security: SecurityConfig = Field(default_factory=SecurityConfig)

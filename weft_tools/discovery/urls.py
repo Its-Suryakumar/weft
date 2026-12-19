@@ -19,7 +19,9 @@ def normalize_url(url: str, base: str | None = None, drop_params: list[str] | No
 
     - resolves relative references against ``base``
     - lower-cases scheme and host, removes default ports, userinfo and fragments
-    - resolves dot segments and removes a trailing slash (except for the root)
+    - resolves dot segments; a trailing slash is kept, because servers treat
+      ``/docs`` and ``/docs/`` as different resources (and often redirect one
+      to the other)
     - removes tracking parameters and sorts the remaining query parameters
     """
     url = url.strip()
@@ -39,13 +41,14 @@ def normalize_url(url: str, base: str | None = None, drop_params: list[str] | No
     netloc = host if port in (None, _DEFAULT_PORTS[scheme]) else f"{host}:{port}"
 
     path = parts.path or "/"
+    trailing = path.endswith("/") or path.endswith("/.") or path.endswith("/..")
     path = posixpath.normpath(path) if path != "/" else "/"
     if not path.startswith("/"):
         path = "/" + path
     path = re.sub(r"/{2,}", "/", path)
     path = quote(unquote(path), safe="/:@!$&'()*+,;=-._~%")
-    if len(path) > 1 and path.endswith("/"):
-        path = path.rstrip("/") or "/"
+    if trailing and not path.endswith("/"):
+        path += "/"
 
     patterns = drop_params or []
     query_items = [

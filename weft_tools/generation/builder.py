@@ -32,6 +32,7 @@ from weft_tools.schemas.representation import (
     Classification,
     Freshness,
     Generator,
+    ListBlock,
     Manifest,
     NavItem,
     OutlineItem,
@@ -112,15 +113,25 @@ def _excerpt(texts: list[str]) -> str | None:
     return cut or text[:EXCERPT_CHARS]
 
 
+def list_texts(block: ListBlock) -> list[str]:
+    """Item texts in reading order, nested lists included."""
+    out: list[str] = []
+    for i, item in enumerate(block.items):
+        out.append(item)
+        for sub in block.sublists[i] if i < len(block.sublists) else []:
+            out.extend(list_texts(sub))
+    return out
+
+
 def _own_texts(section: Section) -> list[str]:
     out: list[str] = []
     for b in section.blocks:
         if b.type in ("paragraph", "quote"):
             out.append(b.text)
         elif b.type == "list":
-            out.extend(b.items)
+            out.extend(list_texts(b))
         elif b.type == "table":
-            out.extend([b.caption or ""] + [" ".join(r) for r in b.rows])
+            out.extend([b.caption or "", " ".join(b.headers)] + [" ".join(r) for r in b.rows])
     return out
 
 
@@ -189,25 +200,48 @@ class RepresentationBuilder:
         # ---- extract, classify, de-duplicate
         records: list[tuple[FetchResult, ExtractedPage, str, str]] = []  # fetch, extracted, url, content hash
         by_hash: dict[str, str] = {}
+        duplicate_aliases: list[tuple[str, str]] = []
         source_records: list[dict[str, Any]] = []
+        fetched_urls = {normalize_url(f.final_url) for f in crawl.pages}
+        claimed: set[str] = set()
         for fetched in crawl.pages:
             source_sha = sha256_bytes(fetched.body)
             (source_dir / f"{source_sha}.html").write_bytes(fetched.body)
-            ex = extract_page(
-                fetched.text(), fetched.final_url, self.scope.same_site, fetched.headers.get("last-modified")
-            )
-            url = fetched.final_url
-            if ex.canonical_url and self.scope.same_site(ex.canonical_url):
-                url = ex.canonical_url
-            path = urlsplit(url).path or "/"
-            classification = self.config.classify(path)
-            src_record = {
+            src_record: dict[str, Any] = {
                 "url": redact_url(fetched.final_url),
                 "source_file": f"source/{source_sha}.html",
                 "source_sha256": source_sha,
-                "classification": classification.value,
+                "encoding": fetched.encoding,
             }
             source_records.append(src_record)
+            final = normalize_url(fetched.final_url) or fetched.final_url
+            try:
+                ex = extract_page(
+                    fetched.text(),
+                    fetched.final_url,
+                    self.scope.same_site,
+                    fetched.headers.get("last-modified"),
+                    exclude_selectors=self.config.extraction.exclude_selectors,
+                    sitemap_lastmod=crawl.sitemap_lastmod.get(final),
+                )
+            except Exception as exc:  # one bad page must not abort the whole build
+                src_record["classification"] = "unknown"
+                result.warnings.append({"url": redact_url(final), "warning": f"extraction_failed:{type(exc).__name__}"})
+                continue
+            url = final
+            if ex.canonical_url and ex.canonical_url != final:
+                if not self.scope.same_site(ex.canonical_url):
+                    ex.warnings.append("cross_host_canonical_ignored")
+                elif ex.canonical_url in fetched_urls or ex.canonical_url in claimed:
+                    # Another crawled page lives at the canonical URL (for example
+                    # pagination canonicalised to page 1): keep this page's own URL.
+                    ex.warnings.append("canonical_points_to_another_page_ignored")
+                else:
+                    url = ex.canonical_url
+            claimed.add(url)
+            path = urlsplit(url).path or "/"
+            classification = self.config.classify(path)
+            src_record["classification"] = classification.value
             if classification is not Classification.PUBLIC:
                 result.excluded.append({"url": redact_url(url), "reason": f"classified_{classification.value}"})
                 continue
@@ -217,6 +251,7 @@ class RepresentationBuilder:
             dkey = _dedupe_key(ex)
             if dkey in by_hash:
                 result.duplicates.append({"url": redact_url(url), "duplicate_of": redact_url(by_hash[dkey])})
+                duplicate_aliases.extend((alias, by_hash[dkey]) for alias in (url, fetched.final_url, fetched.requested_url))
                 continue
             by_hash[dkey] = url
             records.append((fetched, ex, url, chash))
@@ -236,6 +271,11 @@ class RepresentationBuilder:
                 norm = normalize_url(alias)
                 if norm:
                     url_to_id.setdefault(norm, pid)
+        # A link to a duplicate URL ("/index.html" for "/") reaches the kept page.
+        for alias, kept in duplicate_aliases:
+            norm, kept_norm = normalize_url(alias), normalize_url(kept)
+            if norm and kept_norm in url_to_id:
+                url_to_id.setdefault(norm, url_to_id[kept_norm])
         hierarchy = build_hierarchy(ids)
 
         # ---- write into a staging directory, then swap atomically-ish
@@ -277,7 +317,10 @@ class RepresentationBuilder:
                         etag=fetched.headers.get("etag"),
                     ),
                     freshness=Freshness(
-                        extracted_at=self.now, source_modified_at=ex.source_modified_at, content_sha256=chash
+                        extracted_at=self.now,
+                        source_modified_at=ex.source_modified_at,
+                        source_modified_basis=ex.source_modified_basis,
+                        content_sha256=chash,
                     ),
                 )
                 data = model_bytes(doc)

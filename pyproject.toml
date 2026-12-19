@@ -26,6 +26,7 @@ dependencies = [
     "httpx>=0.27,<1",
     "pydantic>=2.7,<3",
     "beautifulsoup4>=4.12",
+    "soupsieve>=2.5",
     "defusedxml>=0.7",
     "pyyaml>=6.0",
 ]
@@ -53,6 +54,7 @@ only-include = [
     "weft_tools",
     "tests",
     "examples",
+    "benchmarks/site_validation/run.py",
     "specification",
     "README.md",
     "LICENSE",

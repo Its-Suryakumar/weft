@@ -103,3 +103,43 @@ def site_handler(site: Site) -> type[BaseHTTPRequestHandler]:
             pass
 
     return Handler
+
+
+@dataclass
+class MapSite:
+    """A synthetic site from a path -> body mapping (str bodies are HTML, utf-8).
+
+    ``headers`` adds per-path response headers; values in ``bodies`` may also
+    be ``(status, headers, bytes)`` tuples for full control.
+    """
+
+    bodies: dict[str, object]
+    base: str = "http://map.test"
+    headers: dict[str, dict[str, str]] = field(default_factory=dict)
+    requests: list[str] = field(default_factory=list)
+
+    def respond(self, path: str) -> tuple[int, dict[str, str], bytes]:
+        self.requests.append(path)
+        value = self.bodies.get(path)
+        if value is None:
+            if path == "/robots.txt":
+                return 404, {}, b""
+            return 404, {"content-type": "text/html"}, b"<h1>Not found</h1>"
+        if isinstance(value, tuple):
+            return value  # type: ignore[return-value]
+        ctype = "application/xml" if path.endswith(".xml") else "text/html; charset=utf-8"
+        body = str(value).replace("{{BASE}}", self.base).encode()
+        return 200, {"content-type": ctype, **self.headers.get(path, {})}, body
+
+    def transport(self) -> httpx.MockTransport:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.host != urlsplit(self.base).hostname:
+                return httpx.Response(599, text="test transport refuses other hosts")
+            target = request.url.path + (f"?{request.url.query.decode()}" if request.url.query else "")
+            status, headers, body = self.respond(target if target in self.bodies else request.url.path)
+            return httpx.Response(status, headers=headers, content=body)
+
+        return httpx.MockTransport(handler)
+
+    def client(self) -> httpx.Client:
+        return httpx.Client(transport=self.transport(), follow_redirects=False)

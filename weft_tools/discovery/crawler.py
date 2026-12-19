@@ -12,6 +12,7 @@ Design notes:
 
 from __future__ import annotations
 
+import codecs
 import logging
 import time
 from collections import deque
@@ -21,6 +22,7 @@ from datetime import UTC, datetime
 
 import httpx
 from bs4 import BeautifulSoup
+from bs4.dammit import EncodingDetector
 from defusedxml import ElementTree as SafeET
 
 from weft_tools.config import CrawlConfig
@@ -49,15 +51,36 @@ class FetchResult:
         ctype = self.headers.get("content-type")
         return ctype.split(";")[0].strip().lower() if ctype else None
 
-    def text(self) -> str:
-        charset = "utf-8"
+    @property
+    def encoding(self) -> str:
+        """Character encoding: HTTP header, then byte-order mark, then ``<meta charset>``, else UTF-8."""
         ctype = self.headers.get("content-type", "")
+        candidates: list[str | None] = []
         if "charset=" in ctype:
-            charset = ctype.split("charset=")[-1].split(";")[0].strip() or "utf-8"
-        try:
-            return self.body.decode(charset, errors="replace")
-        except LookupError:
-            return self.body.decode("utf-8", errors="replace")
+            candidates.append(ctype.split("charset=")[-1].split(";")[0].strip().strip("'\""))
+        _, bom_encoding = EncodingDetector.strip_byte_order_mark(self.body)
+        candidates.append(bom_encoding)
+        candidates.append(EncodingDetector.find_declared_encoding(self.body[:4096], is_html=True))
+        for candidate in candidates:
+            if not candidate:
+                continue
+            try:
+                return codecs.lookup(candidate).name
+            except LookupError:
+                continue
+        return "utf-8"
+
+    def text(self) -> str:
+        return decode_body(self.body, self.encoding)
+
+
+def decode_body(body: bytes, encoding: str) -> str:
+    """Decode with a known-good codec, never raising: undecodable bytes become U+FFFD."""
+    try:
+        text = body.decode(encoding, errors="replace")
+    except LookupError:
+        text = body.decode("utf-8", errors="replace")
+    return text.lstrip("\ufeff")
 
 
 @dataclass
@@ -74,6 +97,8 @@ class CrawlResult:
     robots_status: str = "unknown"
     sitemaps: list[str] = field(default_factory=list)
     noindex: list[str] = field(default_factory=list)
+    #: ``<lastmod>`` values from the sitemap, by normalised URL (unvalidated strings).
+    sitemap_lastmod: dict[str, str] = field(default_factory=dict)
 
 
 class Crawler:
@@ -182,7 +207,12 @@ class Crawler:
 
     def _fetch_with_redirects(self, url: str, result: CrawlResult) -> FetchResult | None:
         current = url
+        chain: set[str] = set()
         for _ in range(self.config.max_redirects + 1):
+            if current in chain:
+                result.skipped.append(SkippedUrl(redact_url(url), "redirect_loop"))
+                return None
+            chain.add(current)
             allowed, reason = self.scope.allows(current)
             if not allowed:
                 result.skipped.append(SkippedUrl(redact_url(current), reason))
@@ -261,10 +291,13 @@ class Crawler:
             if tag == "sitemapindex" and level < 2:
                 pending.extend((loc, level + 1) for loc in locs)
             elif tag == "urlset":
-                for loc in locs:
-                    norm = normalize_url(loc, drop_params=self.config.drop_query_params)
+                for entry in root:
+                    fields = {child.tag.rsplit("}", 1)[-1]: (child.text or "").strip() for child in entry}
+                    norm = normalize_url(fields.get("loc", ""), drop_params=self.config.drop_query_params)
                     if norm and self.scope.same_site(norm):
                         urls.append(norm)
+                        if fields.get("lastmod"):
+                            result.sitemap_lastmod.setdefault(norm, fields["lastmod"][:64])
         return urls[: self.config.max_pages * 2]
 
 

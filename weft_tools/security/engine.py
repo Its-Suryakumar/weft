@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -29,6 +30,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from weft_tools import __version__
 from weft_tools.config import WeftConfig
+from weft_tools.discovery.crawler import decode_body
 from weft_tools.generation.builder import BUILD_MARKER
 from weft_tools.schemas.representation import Classification
 from weft_tools.security.findings import (
@@ -118,6 +120,19 @@ def _walk_json(node: Any, pointer: str = "") -> Iterator[tuple[str, str]]:
         yield pointer, node
 
 
+_DIGEST = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _is_weft_digest(pointer: str, value: str) -> bool:
+    """SHA-256 values WEFT computed itself (``sha256``, ``content_sha256``, ...).
+
+    They are not website content, and random hex triggers number-based rules
+    (a 15-digit run can pass the Luhn check). Only exact 64-hex values under a
+    ``*sha256`` key are skipped, so nothing else can hide there.
+    """
+    return pointer.rsplit("/", 1)[-1].endswith("sha256") and bool(_DIGEST.match(value))
+
+
 def _line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
@@ -161,7 +176,8 @@ def _scan_sources(workspace: Path, findings: list[Finding], executed: list[str],
         path = workspace / src["source_file"]
         if not path.is_file():
             continue
-        text = path.read_bytes()[:MAX_SCAN_BYTES].decode("utf-8", errors="replace")
+        # Decode exactly as extraction did, so a charset trick cannot hide content from the scan.
+        text = decode_body(path.read_bytes()[:MAX_SCAN_BYTES], src.get("encoding") or "utf-8")
         for match in scan_text(text):
             loc = Location(file=f"{workspace.name}/{src['source_file']}", url=src["url"], line=_line_of(text, match.start))
             findings.append(_finding(match, Stage.SOURCE, loc, src["url"]))
@@ -186,6 +202,8 @@ def _scan_generated(output_dir: Path, findings: list[Finding], executed: list[st
             count += 1
             continue
         for pointer, value in _walk_json(doc):
+            if _is_weft_digest(pointer, value):
+                continue
             for match in scan_text(value):
                 findings.append(_finding(match, Stage.GENERATED, Location(file=rel, json_pointer=pointer), rel))
         count += 1

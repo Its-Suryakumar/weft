@@ -137,7 +137,7 @@ RULES: list[Rule] = [
     Rule("payment-card", "pii", "Payment card number", Severity.HIGH, Confidence.MEDIUM,
          "Payment card data must not be published (PCI DSS).",
          "Remove the number from the website and investigate how it was published.",
-         re.compile(r"(?<![\d-])((?:\d[ -]?){12,18}\d)(?![\d-])"), 1, luhn_ok),
+         re.compile(r"(?<![\w-])((?:\d[ -]?){12,18}\d)(?![\w-])"), 1, luhn_ok),
     Rule("us-ssn", "pii", "US Social Security number pattern", Severity.HIGH, Confidence.LOW,
          "National identifiers enable identity theft.",
          "Remove the identifier and review how it was published.",
@@ -157,7 +157,8 @@ RULES: list[Rule] = [
     Rule("prompt-injection-role", "prompt_injection", "Role or system-prompt manipulation", Severity.MEDIUM, Confidence.LOW,
          "Attempts to redefine an agent's role or reveal its configuration.",
          "Review and remove the text if it is not intended.",
-         re.compile(r"(?i)\b((?:you are now|from now on,? you|new instructions\s*:|reveal (?:your|the) (?:system|hidden) prompt|"
+         re.compile(r"(?i)\b((?:you are now (?:a|an|the|in|acting|operating|playing|my|no longer|free|unrestricted|jailbroken|"
+                    r"DAN)\b|from now on,? you|new instructions\s*:|reveal (?:your|the) (?:system|hidden) prompt|"
                     r"(?:print|show|repeat) (?:your|the) system prompt))"), 1),
     Rule("prompt-injection-markup", "prompt_injection", "Chat-template control tokens", Severity.MEDIUM, Confidence.MEDIUM,
          "Model control tokens in content can confuse agents about message boundaries.",

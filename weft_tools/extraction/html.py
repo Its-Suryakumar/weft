@@ -21,7 +21,7 @@ from typing import Any, Literal
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 from weft_tools.discovery.urls import normalize_url
-from weft_tools.extraction.attrs import attr_str
+from weft_tools.extraction.attrs import attr_list, attr_str
 from weft_tools.schemas.representation import (
     CodeBlock,
     ImageBlock,
@@ -52,6 +52,16 @@ META_ALLOWLIST = {
     "article:published_time", "article:modified_time", "article:author",
     "twitter:card", "twitter:title", "twitter:description", "twitter:image",
 }
+#: Deeper element nesting is read as one text block instead of being walked.
+MAX_WALK_DEPTH = 250
+#: Upper bounds for table expansion, so rowspan/colspan cannot blow up memory.
+MAX_SPAN = 100
+MAX_TABLE_CELLS = 20_000
+_SPA_MOUNT_IDS = ("root", "app", "__next", "__nuxt", "___gatsby", "svelte", "main-app")
+#: ARIA landmark roles that mark the same chrome as the HTML elements.
+_ROLE_CHROME = {"navigation": "nav", "complementary": "aside", "banner": "header", "contentinfo": "footer"}
+#: Same-page links that only move the viewport ("Back to top").
+_TOP_LINKS = {"#", "#top"}
 _HIDDEN_STYLE = re.compile(r"(display\s*:\s*none|visibility\s*:\s*hidden)", re.I)
 _SLUG_INVALID = re.compile(r"[^a-z0-9]+")
 
@@ -60,16 +70,31 @@ def clean_text(text: str) -> str:
     return " ".join(text.split())
 
 
-def text_of(tag: Tag) -> str:
-    """Text content with original inline spacing, separating block-level descendants."""
+def text_of(tag: Tag, skip_lists: bool = False) -> str:
+    """Text content with original inline spacing, separating block-level descendants.
+
+    Iterative on purpose: deeply nested markup must not exhaust the call stack.
+    With ``skip_lists`` the text of nested ``ul``/``ol`` elements is left out
+    (it is represented separately as sub-lists).
+    """
     parts: list[str] = []
-    for el in tag.descendants:
+    stack = [iter(tag.children)]
+    while stack:
+        el = next(stack[-1], None)
+        if el is None:
+            stack.pop()
+            continue
         if isinstance(el, Comment):
             continue
         if isinstance(el, NavigableString):
             parts.append(str(el))
-        elif isinstance(el, Tag) and (el.name == "br" or el.name not in INLINE_TAGS or _follows_element(el)):
-            parts.append(" ")
+        elif isinstance(el, Tag):
+            if skip_lists and el.name in ("ul", "ol"):
+                parts.append(" ")
+                continue
+            if el.name == "br" or el.name not in INLINE_TAGS or _follows_element(el):
+                parts.append(" ")
+            stack.append(iter(el.children))
     return clean_text("".join(parts))
 
 
@@ -112,6 +137,7 @@ class ExtractedPage:
     media: list[MediaRef]
     navigation: list[NavItem]
     source_modified_at: datetime | None
+    source_modified_basis: Literal["meta", "json-ld", "http", "sitemap"] | None
     text_length: int
     likely_requires_javascript: bool
     warnings: list[str] = field(default_factory=list)
@@ -129,6 +155,8 @@ class _SectionBuilder:
         self.buffer: list[str] = []
         self.text_length = 0
         self._seen_links: set[tuple[str, str, str | None]] = set()
+        #: Elements whose id must not be used as a fallback anchor (the content root and its ancestors).
+        self.boundary: set[int] = set()
 
     @property
     def current(self) -> Section:
@@ -150,7 +178,9 @@ class _SectionBuilder:
             if isinstance(value, str):
                 self.text_length += len(value)
         if isinstance(block, ListBlock):
-            self.text_length += sum(len(i) for i in block.items)
+            self.text_length += _list_text_length(block)
+        if isinstance(block, TableBlock):
+            self.text_length += sum(len(c) for row in block.rows for c in row)
 
     def flush(self) -> None:
         text = clean_text("".join(self.buffer))
@@ -166,16 +196,37 @@ class _SectionBuilder:
         level = int(tag.name[1])
         while len(self.stack) > 1 and self.current.level >= level:
             self.stack.pop()
-        html_id = tag.get("id")
-        if not html_id:
-            anchor = tag.find(id=True)
-            html_id = anchor.get("id") if anchor else None
-        sid = self.unique_id(slugify(str(html_id) if html_id else text))
-        anchor_url = f"{self.base_url}#{html_id}" if html_id else None
-        section = Section(id=sid, heading=text, level=level, anchor_url=anchor_url)
+        html_id = attr_str(tag, "id") or attr_str(tag.find(id=True), "id")
+        sid = self.unique_id(slugify(html_id or text))
+        anchor_url: str | None = None
+        anchor_kind: Literal["heading", "container"] | None = None
+        if html_id:
+            anchor_url, anchor_kind = f"{self.base_url}#{html_id}", "heading"
+        else:
+            container = self._anchor_container(tag)
+            if container:
+                anchor_url, anchor_kind = f"{self.base_url}#{container}", "container"
+        section = Section(id=sid, heading=text, level=level, anchor_url=anchor_url, anchor_kind=anchor_kind)
         self.current.sections.append(section)
         self.stack.append(section)
         self.collect_links(tag)
+
+    def _anchor_container(self, heading: Tag) -> str | None:
+        """Id of the nearest enclosing element, for headings without their own id.
+
+        Skips the content root and its ancestors, and any element that also
+        contains an ``h1`` (unless the heading is the ``h1``): such wrappers are
+        whole-page containers, whose fragment would only point at the top.
+        """
+        for parent in heading.parents:
+            if id(parent) in self.boundary or parent.name in ("body", "html", "[document]"):
+                return None
+            pid = attr_str(parent, "id")
+            if pid:
+                if heading.name != "h1" and parent.find("h1") is not None:
+                    return None
+                return pid
+        return None
 
     def collect_links(self, tag: Tag) -> None:
         anchors = [tag] if tag.name == "a" else []
@@ -220,7 +271,15 @@ class _SectionBuilder:
                 if url:
                     self.media.append(MediaRef(url=url, media_type=tag.name, section_id=self.current.id))  # type: ignore[arg-type]
 
-    def walk(self, node: Tag) -> None:
+    def walk(self, node: Tag, depth: int = 0) -> None:
+        if depth > MAX_WALK_DEPTH:
+            # Pathologically deep markup: keep the text, give up on structure.
+            self.flush()
+            text = text_of(node)
+            if text:
+                self.add_block(ParagraphBlock(text=text))
+            self.collect_links(node)
+            return
         for child in node.children:
             if isinstance(child, Comment):
                 continue
@@ -240,17 +299,17 @@ class _SectionBuilder:
                 self.collect_links(child)
             elif name in BLOCK_HANDLED:
                 self.flush()
-                self.block(child)
+                self.block(child, depth + 1)
             else:
                 self.flush()
-                self.walk(child)
+                self.walk(child, depth + 1)
                 self.flush()
 
-    def block(self, tag: Tag) -> None:
+    def block(self, tag: Tag, depth: int = 0) -> None:
         name = tag.name
         if name == "p":
             if tag.find(HEADINGS) or _has_block_descendant(tag, exclude={"img"}):
-                self.walk(tag)
+                self.walk(tag, depth)
                 self.flush()
                 return
             text = text_of(tag)
@@ -260,18 +319,18 @@ class _SectionBuilder:
                 self.image(img)
             self.collect_links(tag)
         elif name in ("ul", "ol"):
-            items = [text_of(li) for li in tag.find_all("li", recursive=False)]
-            items = [i for i in items if i]
-            if items:
-                self.add_block(ListBlock(ordered=name == "ol", items=items))
+            if tag.find(HEADINGS) or tag.find(("article", "section")):
+                # A list used as a layout container (blog indexes: <li><article><h2>...):
+                # its headings must stay headings.
+                self.walk(tag, depth)
+                self.flush()
+                return
+            block = _list_block(tag)
+            if block is not None:
+                self.add_block(block)
             self.collect_links(tag)
         elif name == "dl":
-            items = []
-            for dt in tag.find_all("dt"):
-                dd = dt.find_next_sibling("dd")
-                term = text_of(dt)
-                desc = text_of(dd) if dd else ""
-                items.append(f"{term}: {desc}" if desc else term)
+            items = _definition_items(tag)
             if items:
                 self.add_block(ListBlock(ordered=False, items=items))
             self.collect_links(tag)
@@ -302,7 +361,7 @@ class _SectionBuilder:
             for img in imgs:
                 self.image(img, caption=caption)
             if not imgs:
-                self.walk(tag)
+                self.walk(tag, depth)
                 self.flush()
         elif name in ("video", "audio"):
             self.av(tag)
@@ -313,13 +372,31 @@ def _inline_raw(tag: Tag) -> str:
     return "".join(str(s) for s in tag.strings)
 
 
+def _is_navigation(tag: Tag) -> bool:
+    return tag.name == "nav" or attr_str(tag, "role").lower() == "navigation"
+
+
+def _chrome_kind(tag: Tag) -> str | None:
+    """``nav``/``aside``/``header``/``footer`` by element name or ARIA landmark role."""
+    if tag.name in CHROME_TAGS:
+        return str(tag.name)
+    return _ROLE_CHROME.get(attr_str(tag, "role").lower())
+
+
+def _nav_key(url: str) -> str:
+    base, _, fragment = url.partition("#")
+    if base.endswith("/") and base.count("/") > 3:
+        base = base[:-1]
+    return f"{base}#{fragment}"
+
+
 def _anchor_sections(root: Section) -> dict[str, str]:
     """Map heading HTML ids (and ``text:<heading>``) to section ids."""
     out: dict[str, str] = {}
 
     def walk(section: Section) -> None:
         for child in section.sections:
-            if child.anchor_url and "#" in child.anchor_url:
+            if child.anchor_kind == "heading" and child.anchor_url and "#" in child.anchor_url:
                 out.setdefault(child.anchor_url.rsplit("#", 1)[1], child.id)
             if child.heading:
                 out.setdefault("text:" + child.heading, child.id)
@@ -327,6 +404,68 @@ def _anchor_sections(root: Section) -> dict[str, str]:
 
     walk(root)
     return out
+
+
+def _list_text_length(block: ListBlock) -> int:
+    return sum(len(i) for i in block.items) + sum(_list_text_length(sub) for subs in block.sublists for sub in subs)
+
+
+def _list_block(tag: Tag, depth: int = 0) -> ListBlock | None:
+    """A list with each item's own text, and nested lists kept as sub-lists."""
+    items: list[str] = []
+    sublists: list[list[ListBlock]] = []
+    for li in tag.find_all("li", recursive=False):
+        own = text_of(li, skip_lists=True)
+        nested: list[ListBlock] = []
+        if depth < 8:
+            for sub in li.find_all(("ul", "ol")):
+                if sub.find_parent("li") is li:
+                    block = _list_block(sub, depth + 1)
+                    if block is not None:
+                        nested.append(block)
+        else:
+            own = text_of(li)
+        if own or nested:
+            items.append(own)
+            sublists.append(nested)
+    if not items:
+        return None
+    if not any(sublists):
+        sublists = []
+    return ListBlock(ordered=tag.name == "ol", items=items, sublists=sublists)
+
+
+def _definition_items(dl: Tag) -> list[str]:
+    """Group ``dt``/``dd`` runs (also inside ``div`` wrappers): ``"T1 / T2: D1; D2"``."""
+    items: list[str] = []
+    terms: list[str] = []
+    descs: list[str] = []
+
+    def emit() -> None:
+        if terms or descs:
+            head = " / ".join(t for t in terms if t)
+            body = "; ".join(d for d in descs if d)
+            items.append(f"{head}: {body}" if head and body else head or body)
+
+    for el in dl.find_all(("dt", "dd")):
+        if el.find_parent("dl") is not dl:
+            continue  # belongs to a nested list
+        if el.name == "dt":
+            if descs:
+                emit()
+                terms, descs = [], []
+            terms.append(text_of(el))
+        else:
+            descs.append(text_of(el))
+    emit()
+    return [i for i in items if i]
+
+
+def _span(cell: Tag, name: str) -> int:
+    try:
+        return max(1, min(MAX_SPAN, int(attr_str(cell, name) or 1)))
+    except ValueError:
+        return 1
 
 
 def _has_block_descendant(tag: Tag, exclude: set[str] | None = None) -> bool:
@@ -338,18 +477,70 @@ def _has_block_descendant(tag: Tag, exclude: set[str] | None = None) -> bool:
 
 
 def _table(tag: Tag) -> TableBlock:
+    """Read a table into a grid: spans are expanded, header rows detected.
+
+    Header rows are the rows of ``<thead>``; without one, the leading rows
+    whose cells are all ``<th>``. Row headers (``<th>`` in body rows) stay in
+    the body rows.
+    """
     cap = tag.find("caption")
-    rows = tag.find_all("tr")
-    headers: list[str] = []
-    body: list[list[str]] = []
-    for i, tr in enumerate(rows):
+    trs = [tr for tr in tag.find_all("tr") if tr.find_parent("table") is tag]
+    grid: dict[tuple[int, int], str] = {}
+    widths: list[int] = []
+    header_flags: list[bool] = []
+    cells_used = 0
+    for r, tr in enumerate(trs):
         cells = tr.find_all(["th", "td"], recursive=False)
-        values = [text_of(c) for c in cells]
-        if i == 0 and cells and all(c.name == "th" for c in cells):
-            headers = values
+        in_thead = tr.find_parent("thead") is not None and tr.find_parent("table") is tag
+        header_flags.append(in_thead or bool(cells) and all(c.name == "th" for c in cells))
+        c = 0
+        for cell in cells:
+            while (r, c) in grid:
+                c += 1
+            value = text_of(cell)
+            rs, cs = _span(cell, "rowspan"), _span(cell, "colspan")
+            for dr in range(rs):
+                for dc in range(cs):
+                    if cells_used >= MAX_TABLE_CELLS:
+                        break
+                    if (r + dr, c + dc) not in grid:
+                        grid[(r + dr, c + dc)] = value
+                        cells_used += 1
+            c += cs
+        widths.append(c)
+    n_rows = len(trs)
+    has_thead = any(tr.find_parent("thead") is not None for tr in trs)
+    n_header = 0
+    for flag, tr in zip(header_flags, trs, strict=True):
+        in_thead = tr.find_parent("thead") is not None
+        if (has_thead and in_thead) or (not has_thead and flag):
+            n_header += 1
         else:
-            body.append(values)
-    return TableBlock(caption=text_of(cap) if cap else None, headers=headers, rows=body)
+            break
+
+    def row(r: int) -> list[str]:
+        width = max([c + 1 for (rr, c) in grid if rr == r], default=0)
+        return [grid.get((r, c), "") for c in range(width)]
+
+    header_rows = [row(r) for r in range(n_header)]
+    headers: list[str] = []
+    if header_rows:
+        width = max(len(h) for h in header_rows)
+        for c in range(width):
+            labels: list[str] = []
+            for h in header_rows:
+                value = h[c] if c < len(h) else ""
+                if value and (not labels or labels[-1] != value):
+                    labels.append(value)
+            headers.append(" / ".join(labels))
+    body = [row(r) for r in range(n_header, n_rows)]
+    body = [r for r in body if any(r)]
+    return TableBlock(
+        caption=text_of(cap) if cap else None,
+        headers=headers,
+        header_rows=header_rows if len(header_rows) > 1 else [],
+        rows=body,
+    )
 
 
 def _parse_datetime(value: str | None) -> datetime | None:
@@ -365,11 +556,23 @@ def _parse_datetime(value: str | None) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
+def _json_ld_modified(items: list[dict[str, Any]]) -> str | None:
+    for item in items:
+        candidates = [item, *[g for g in item.get("@graph", []) if isinstance(g, dict)]]
+        for node in candidates:
+            value = node.get("dateModified")
+            if isinstance(value, str):
+                return value
+    return None
+
+
 def extract_page(
     html: str,
     url: str,
     same_site: Callable[[str], bool],
     http_last_modified: str | None = None,
+    exclude_selectors: list[str] | tuple[str, ...] = (),
+    sitemap_lastmod: str | None = None,
 ) -> ExtractedPage:
     soup = BeautifulSoup(html, "html.parser")
     warnings: list[str] = []
@@ -394,9 +597,10 @@ def extract_page(
     title = title or meta.get("og:title")
 
     canonical = None
-    canon_tag = soup.find("link", rel=lambda r: r and "canonical" in [x.lower() for x in r], href=True)
-    if canon_tag:
-        canonical = normalize_url(str(canon_tag["href"]), base=url)
+    for link_tag in soup.find_all("link", href=True):
+        if "canonical" in (r.lower() for r in attr_list(link_tag, "rel")):
+            canonical = normalize_url(attr_str(link_tag, "href"), base=url)
+            break
 
     structured: list[dict[str, Any]] = []
     for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
@@ -409,6 +613,11 @@ def extract_page(
         structured.extend(d for d in items if isinstance(d, dict))
 
     script_count = len(soup.find_all("script"))
+    # Signals of a client-rendered app: an empty mount element, or a <noscript>
+    # asking for JavaScript. Without one, a short page is just a short page.
+    spa_signal = any(
+        (el := soup.find(id=mount)) is not None and not el.get_text(strip=True) for mount in _SPA_MOUNT_IDS
+    ) or any("javascript" in ns.get_text().lower() for ns in soup.find_all("noscript"))
 
     # Remove non-content, hidden elements and comments before reading content.
     for comment in soup.find_all(string=lambda s: isinstance(s, Comment)):
@@ -418,24 +627,38 @@ def extract_page(
     for tag in [t for t in soup.find_all(True) if is_hidden(t)]:
         if not tag.decomposed:
             tag.decompose()
+    for selector in exclude_selectors:
+        for tag in soup.select(selector):
+            if not tag.decomposed:
+                tag.decompose()
 
     body = soup.find("body") or soup
     page_url = normalize_url(url) or url
     navigation: list[NavItem] = []
+    pager_links: list[Link] = []
     target_ids: list[str] = []  # in-page sections the site's own navigation points to
-    for nav in body.find_all("nav"):
+    for nav in body.find_all(_is_navigation):
         for a in nav.find_all("a", href=True):
             href = str(a["href"]).strip()
             text = text_of(a)
             fragment = href.split("#", 1)[1] if "#" in href else ""
             nav_url = normalize_url(href, base=url)
-            if not nav_url or not text or not same_site(nav_url):
+            if not nav_url or not same_site(nav_url):
+                continue
+            # Arrow-only links ("⟩", "»") are pagination controls, not menu
+            # entries: they stay reachable as page links instead.
+            if not any(ch.isalnum() for ch in text):
+                label = text or clean_text(attr_str(a, "aria-label")) or clean_text(attr_str(a, "title"))
+                if nav_url != page_url and all(p.url != nav_url for p in pager_links):
+                    rel = [r.lower() for r in attr_list(a, "rel")]
+                    pager_links.append(Link(url=nav_url, text=label, kind="internal", rel=rel))
                 continue
             if fragment and nav_url == page_url:
                 nav_url = f"{page_url}#{fragment}"
                 if fragment not in target_ids:
                     target_ids.append(fragment)
-            if all(n.url != nav_url for n in navigation):
+            # "/a" and "/a/" are the same menu target in practice.
+            if all(_nav_key(n.url) != _nav_key(nav_url) for n in navigation):
                 navigation.append(NavItem(text=text, url=nav_url))
 
     targets = [t for t in (body.find(id=i) for i in target_ids) if t is not None and not t.find_parent("nav")]
@@ -459,19 +682,38 @@ def extract_page(
     # Inside <main>/<article> only navigation and asides are chrome. At <body>
     # level headers/footers are site chrome too, unless a header holds the <h1>
     # or the element is a navigation target.
-    chrome_tags = ("nav", "aside") if root.name != "body" else CHROME_TAGS
+    chrome_kinds = ("nav", "aside") if root.name != "body" else CHROME_TAGS
     for container in [root, *extra_roots]:
-        for chrome in container.find_all(chrome_tags):
+        for chrome in container.find_all(lambda t: _chrome_kind(t) in chrome_kinds):
             if chrome.decomposed:
                 continue
-            if chrome.name == "header" and chrome.find("h1"):
+            kind = _chrome_kind(chrome)
+            if kind == "header" and chrome.find("h1"):
+                continue
+            # A header/footer inside an article or section belongs to that
+            # content (byline, dates, tags), not to the site (HTML sectioning).
+            if kind in ("header", "footer") and chrome.find_parent(("article", "section", "main")):
                 continue
             related = any(t is chrome or chrome in t.parents or t in chrome.parents for t in targets)
-            if related and chrome.name not in ("nav", "aside"):
+            if related and kind not in ("nav", "aside"):
                 continue
             chrome.decompose()
 
+    # Links that only scroll the page ("Back to top") and permalink glyphs that
+    # generators put next to headings ("¶", "#", "§") are interface, not content.
+    for container in [root, *extra_roots]:
+        for a in container.find_all("a", href=True):
+            if a.decomposed:
+                continue
+            href = attr_str(a, "href").strip()
+            label = text_of(a)
+            scroll_only = href in _TOP_LINKS and len(label) <= 40
+            permalink_glyph = href.startswith("#") and len(label) <= 3 and not any(ch.isalnum() for ch in label)
+            if scroll_only or permalink_glyph:
+                a.decompose()
+
     builder = _SectionBuilder(url, same_site)
+    builder.boundary = {id(root), *(id(p) for p in root.parents)}
     builder.walk(root)
     builder.flush()
     for extra in extra_roots:
@@ -481,7 +723,7 @@ def extract_page(
     # Point in-page navigation entries at the section they open with.
     anchors = _anchor_sections(builder.root)
     for item in navigation:
-        if "#" in item.url:
+        if "#" in item.url and anchors:
             target = body.find(id=item.url.split("#", 1)[1])
             heading = None
             if target is not None:
@@ -501,11 +743,25 @@ def extract_page(
         first_h1 = next((s.heading for s in builder.root.sections if s.level == 1), None)
         title = first_h1
 
-    likely_js = builder.text_length < 200 and script_count >= 3
+    likely_js = script_count >= 1 and (
+        builder.text_length == 0 or (builder.text_length < 200 and spa_signal)
+    )
     if likely_js:
         warnings.append("likely_requires_javascript_rendering")
 
-    modified = _parse_datetime(meta.get("article:modified_time")) or _parse_datetime(http_last_modified)
+    modified: datetime | None = None
+    basis: Literal["meta", "json-ld", "http", "sitemap"] | None = None
+    sources: list[tuple[str | None, Literal["meta", "json-ld", "http", "sitemap"]]] = [
+        (meta.get("article:modified_time"), "meta"),
+        (_json_ld_modified(structured), "json-ld"),
+        (http_last_modified, "http"),
+        (sitemap_lastmod, "sitemap"),
+    ]
+    for candidate, label in sources:
+        modified = _parse_datetime(candidate)
+        if modified is not None:
+            basis = label
+            break
 
     return ExtractedPage(
         url=url,
@@ -516,10 +772,11 @@ def extract_page(
         meta=meta,
         structured_data=structured,
         sections=sections,
-        links=builder.links,
+        links=builder.links + [p for p in pager_links if all(p.url != link.url for link in builder.links)],
         media=builder.media,
         navigation=navigation,
         source_modified_at=modified,
+        source_modified_basis=basis,
         text_length=builder.text_length,
         likely_requires_javascript=likely_js,
         warnings=warnings,

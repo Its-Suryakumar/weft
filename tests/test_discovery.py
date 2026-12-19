@@ -13,7 +13,9 @@ from weft_tools.discovery.urls import CrawlScope, normalize_url, page_id_for, re
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("HTTP://Example.COM:80/a/../b/./c/", "http://example.com/b/c"),
+        ("HTTP://Example.COM:80/a/../b/./c/", "http://example.com/b/c/"),  # trailing slash is significant
+        ("https://example.com/docs/", "https://example.com/docs/"),
+        ("https://example.com/docs", "https://example.com/docs"),
         ("https://example.com:443/", "https://example.com/"),
         ("https://example.com", "https://example.com/"),
         ("https://user:pw@example.com/x#frag", "https://example.com/x"),
