@@ -128,12 +128,14 @@ def test_cli_full_workflow(tmp_path, monkeypatch, secrets):
         assert runner.invoke(app, ["init", "--url", origin.base]).exit_code == 2  # no silent overwrite
         result = runner.invoke(app, ["build"])
         assert result.exit_code == 0, result.output
-        assert "generated 7 page document(s)" in result.output
+        assert "generated 7 page document(s) in weft-output" in result.output  # paths shown relative to cwd
         assert runner.invoke(app, ["validate"]).exit_code == 0
         scan = runner.invoke(app, ["security", "scan"])
         assert scan.exit_code == 0 and "GATE: PASS" in scan.output
+        assert "reports: .weft-tools/reports" in scan.output
         pub = runner.invoke(app, ["publish", "--approved-by", "cli-test"])
         assert pub.exit_code == 0, pub.output
+        assert "into weft-public" in pub.output and "approval record: .weft-tools/approval.json" in pub.output
 
         site.overrides["/contact"] = f"<html><body><main><h1>C</h1><p>{secrets.github_token}</p></main></body></html>"
         assert runner.invoke(app, ["build"]).exit_code == 0

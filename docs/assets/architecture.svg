@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560" role="img" aria-label="WEFT architecture">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa4b1"/></marker></defs>
+<rect width="1180" height="560" rx="12" fill="#ffffff"/>
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">WEFT architecture (v0.1)</text>
+<text x="24" y="58" font-size="13" font-weight="400" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Modules of the weft_tools package, the three output directories and who can see them.</text>
+<rect x="24" y="110" width="170" height="96" rx="8" fill="#f3f4f6" stroke="#9aa4b1" stroke-width="1.5"/>
+<text x="109" y="138" font-size="14" font-weight="700" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Your website</text>
+<text x="109" y="160" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">HTML you own or are</text>
+<text x="109" y="176" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">authorised to process</text>
+<text x="109" y="194" font-size="11" font-weight="400" fill="#5b6573" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">weft.yaml: target, scope</text>
+<line x1="195" y1="158" x2="238" y2="158" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="240" y="80" width="520" height="450" rx="12" fill="#fbfcfd" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="500" y="102" font-size="12.5" font-weight="600" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">weft_tools  (CLI: weft-tools · SDK: from weft_tools import Weft)</text>
+<rect x="270" y="118" width="460" height="50" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="290" y="140" font-size="13.5" font-weight="700" fill="#0f766e" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">discovery/</text>
+<text x="290" y="158" font-size="12" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">crawler, robots, urls</text>
+<line x1="500" y1="169" x2="500" y2="184" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="270" y="185" width="460" height="50" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="290" y="207" font-size="13.5" font-weight="700" fill="#0f766e" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">extraction/</text>
+<text x="290" y="225" font-size="12" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">html → sections, blocks, links</text>
+<line x1="500" y1="236" x2="500" y2="251" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="270" y="252" width="460" height="50" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="290" y="274" font-size="13.5" font-weight="700" fill="#0f766e" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">structure/ + generation/</text>
+<text x="290" y="292" font-size="12" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">hierarchy, builder, digests</text>
+<line x1="500" y1="303" x2="500" y2="318" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="270" y="319" width="460" height="50" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="290" y="341" font-size="13.5" font-weight="700" fill="#0f766e" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">validation/</text>
+<text x="290" y="359" font-size="12" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">schemas, digests, references</text>
+<line x1="500" y1="370" x2="500" y2="385" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="270" y="386" width="460" height="50" rx="8" fill="#fdf2e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="290" y="408" font-size="13.5" font-weight="700" fill="#b45309" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">security/</text>
+<text x="290" y="426" font-size="12" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">scanners, gate, JSON/SARIF reports</text>
+<line x1="500" y1="437" x2="500" y2="452" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="270" y="453" width="460" height="50" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="290" y="475" font-size="13.5" font-weight="700" fill="#0f766e" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">publishing/</text>
+<text x="290" y="493" font-size="12" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">publisher (approval), server</text>
+<rect x="800" y="96" width="210" height="118" rx="8" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="816" y="120" font-size="14" font-weight="700" fill="#1d232b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">.weft-tools/</text>
+<text x="816" y="140" font-size="12" font-weight="600" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">private workspace</text>
+<text x="816" y="162" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">raw source HTML, build record,</text>
+<text x="816" y="179" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">security reports, approval record</text>
+<text x="816" y="202" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">never published</text>
+<line x1="761" y1="155" x2="798" y2="155" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="800" y="236" width="210" height="118" rx="8" fill="#f3f4f6" stroke="#9aa4b1" stroke-width="1.5"/>
+<text x="816" y="260" font-size="14" font-weight="700" fill="#1d232b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">weft-output/</text>
+<text x="816" y="280" font-size="12" font-weight="600" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">latest build</text>
+<text x="816" y="302" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">unapproved representation</text>
+<text x="816" y="319" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">input to validate and scan</text>
+<text x="816" y="342" font-size="11.5" font-weight="700" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">not published</text>
+<line x1="761" y1="295" x2="798" y2="295" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="800" y="376" width="210" height="118" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="816" y="400" font-size="14" font-weight="700" fill="#1d232b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">weft-public/</text>
+<text x="816" y="420" font-size="12" font-weight="600" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">approved snapshot</text>
+<text x="816" y="442" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">files that passed the gate,</text>
+<text x="816" y="459" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">each digest recorded</text>
+<text x="816" y="482" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">you deploy .well-known/</text>
+<line x1="761" y1="435" x2="798" y2="435" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="1030" y="370" width="130" height="116" rx="8" fill="#f3f4f6" stroke="#9aa4b1" stroke-width="1.5"/>
+<text x="1095" y="396" font-size="14" font-weight="700" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">AI agent</text>
+<text x="1095" y="418" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">any HTTP client</text>
+<text x="1095" y="436" font-size="11" font-weight="400" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">GET /.well-known/</text>
+<text x="1095" y="452" font-size="11" font-weight="400" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">weft.json</text>
+<text x="1095" y="474" font-size="11.5" font-weight="600" fill="#b45309" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">content = data</text>
+<line x1="1011" y1="430" x2="1028" y2="430" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="24" y="546" font-size="11.5" font-weight="400" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Reports and raw HTML stay in .weft-tools/ and are never copied to weft-public/. A passing scan is not proof that a site is secure.</text>
+</svg>

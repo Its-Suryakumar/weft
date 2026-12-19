@@ -91,7 +91,18 @@ def test_leak_only_in_hidden_source_does_not_block_but_is_reported(build_site, s
 
 def test_block_on_source_findings_option(build_site, secrets):
     aw, _ = build_site(_leaky_site(f"<!-- {secrets.github_token} -->"), security={"block_on_source_findings": True})
-    assert aw.security_scan().blocked
+    report = aw.security_scan()
+    assert report.blocked
+    assert report.gate.reasons == ["1 unaccepted finding(s) at or above 'critical' severity"]
+
+
+def test_gate_reason_says_which_findings_count(build_site, secrets):
+    # The scan lists the source and the generated finding; by default only the
+    # generated one blocks, and the reason must say so (seen in the demo).
+    aw, _ = build_site(_leaky_site(f"<p>Deploy key: {secrets.aws_key_id}</p>"))
+    report = aw.security_scan()
+    (reason,) = report.gate.reasons
+    assert reason.endswith("unaccepted finding(s) at or above 'critical' severity in the generated representation")
 
 
 def test_stricter_threshold_blocks_high(build_site, secrets):

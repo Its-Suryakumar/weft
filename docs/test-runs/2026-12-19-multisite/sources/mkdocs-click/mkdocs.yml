@@ -1,0 +1,9 @@
+site_name: Click documentation (content mirror for WEFT validation)
+site_url: http://127.0.0.1:8901/
+theme:
+  name: mkdocs
+use_directory_urls: true
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true

@@ -1,0 +1,27 @@
+site_name: "WEFT: Web Extraction Framework for Tools"
+site_description: Structured, provenance-aware website representations for AI agents, with a security gate.
+repo_url: https://github.com/Its-Suryakumar/agentweb
+edit_uri: blob/main/docs/
+docs_dir: docs
+strict: true
+# Raw run data and the test sites' own sources are repository files, not docs pages.
+exclude_docs: |
+  test-runs/*/sources/
+  test-runs/*/raw/
+nav:
+  - Home: index.md
+  - Demo: demo.md
+  - What we have built: what-we-built.md
+  - How it works: how-it-works.md
+  - Validation: validation.md
+  - Test runs:
+      - "How test runs work": test-runs/README.md
+      - "Multi-site validation (2026-12-19)": test-runs/2026-12-19-multisite/README.md
+  - Architecture and decisions: architecture.md
+  - Implementation status: status.md
+  - Package naming and migration: naming.md
+  - Release-readiness audit: release-readiness-audit.md
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true

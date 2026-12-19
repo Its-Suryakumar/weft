@@ -11,7 +11,7 @@ specification and `docs/architecture.md` records design decisions.
 - Never commit real credentials. Tests build synthetic secrets at runtime
   (see `tests/conftest.py::Secrets`) so no token-shaped literal is committed.
 - Every behaviour change needs a test. Run `pytest` before opening a PR.
-- If you change `weft/schemas/representation.py`, run `weft schema` and
+- If you change `weft/schemas/representation.py`, run `weft-tools schema` and
   commit the regenerated files. A test fails if they drift.
 - Document any significant decision in `docs/architecture.md` (alternatives,
   decision, rationale, security implications).

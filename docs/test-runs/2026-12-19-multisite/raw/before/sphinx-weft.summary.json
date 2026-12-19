@@ -1,0 +1,56 @@
+{
+  "site": "sphinx-weft",
+  "base_url": "http://127.0.0.1:8902/",
+  "content_selector": "div.body",
+  "discovery": {
+    "fetched": 10,
+    "extracted": 9,
+    "skipped": {
+      "http_404": 2
+    },
+    "noindex": 0,
+    "duplicates": 1,
+    "excluded": 0,
+    "warnings": {},
+    "robots": "unavailable",
+    "sitemaps": 0
+  },
+  "timing_seconds": {
+    "crawl": 0.69,
+    "generate": 0.18
+  },
+  "text_fidelity": {
+    "content_fragments_pct": 100.0,
+    "content_chars_pct": 100.0,
+    "all_visible_chars_pct": 95.0,
+    "content_chars": 50151
+  },
+  "hierarchy_fidelity": {
+    "headings_reference": 75,
+    "headings_found_pct": 0.0,
+    "level_match_pct": null,
+    "order_pct": 0.0
+  },
+  "links": {
+    "internal_expected": 11,
+    "resolved_pct": 100.0
+  },
+  "navigation": {
+    "entries": 0,
+    "resolved_to_page": 0,
+    "resolved_to_section": 0
+  },
+  "pages_without_reference_region": 0,
+  "validation_ok": true,
+  "security": {
+    "gate": "pass",
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 2,
+      "low": 0,
+      "info": 0
+    }
+  },
+  "output_bytes": 164893
+}

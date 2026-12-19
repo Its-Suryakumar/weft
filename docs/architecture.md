@@ -19,14 +19,14 @@ extraction/html.py ────► sections + typed blocks, links, media, allow-
 structure/hierarchy.py ► parent/child/depth from URL paths
     ▼
 generation/builder.py ─► weft-output/.well-known/...   (unapproved staging)
-    │                     .weft/source/*.html + build.json (workspace, never published)
+    │                     .weft-tools/source/*.html + build.json (workspace, never published)
     ▼
 validation/validator.py  schemas, digests, references, hierarchy, unexpected files
     ▼
 security/engine.py ────► source stage + generated stage + access-boundary check
-    │                     → .weft/reports/security-report.{json,sarif}
+    │                     → .weft-tools/reports/security-report.{json,sarif}
     ▼
-publishing/publisher.py  re-validate, re-scan, gate → weft-public/ + .weft/approval.json
+publishing/publisher.py  re-validate, re-scan, gate → weft-public/ + .weft-tools/approval.json
     ▼
 publishing/server.py ──► serves only approved, digest-verified files (stdlib HTTP)
     ▼
@@ -38,7 +38,7 @@ Three directories keep trust levels apart:
 | Directory | Contents | Published? |
 |---|---|---|
 | `weft-output/` | Latest build. Not yet approved. | No |
-| `.weft/` | Raw source HTML, build record, security reports, approval record. | **Never** |
+| `.weft-tools/` | Raw source HTML, build record, security reports, approval record. | **Never** |
 | `weft-public/` | Snapshot that passed the gate, with every file digest recorded. | Yes, deployed by the developer |
 
 ## 2. Critical review of BUILD.md
@@ -122,7 +122,7 @@ listed here are open (see §4).
 ### D4. Crawl scope and URL normalisation (§18.4)
 
 - **Decision:** same hostname and port by default (other subdomains and hosts are out of scope); include/exclude path globs.
-- **Normalisation:** lower-case scheme and host, default ports dropped, userinfo and fragments removed, dot segments resolved, trailing slashes removed, tracking parameters dropped (`utm_*`, `fbclid`, …), remaining query parameters sorted.
+- **Normalisation:** lower-case scheme and host, default ports dropped, userinfo and fragments removed, dot segments resolved, trailing slashes **kept** (`/docs/` and `/docs` are different resources on most static hosts; removing the slash made directory-style sites redirect in a loop), tracking parameters dropped (`utm_*`, `fbclid`, …), remaining query parameters sorted.
 - **Fetching:** redirects are followed manually so every hop is checked for scope and robots. This also blocks redirect-based SSRF to other hosts.
 - **robots.txt:** per RFC 9309, 4xx means allow and 5xx or a network failure means disallow everything.
 - **De-duplication:** pages are de-duplicated on a URL-independent content key, in addition to `rel=canonical`.

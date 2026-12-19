@@ -1,0 +1,32 @@
+[
+  {
+    "content": {
+      "fragments": 0,
+      "fragments_found": 0,
+      "chars": 0,
+      "chars_found": 0,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 0,
+      "fragments_found": 0,
+      "chars": 0,
+      "chars_found": 0,
+      "missing_examples": []
+    },
+    "headings": {
+      "reference": 0,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "home",
+    "url": "http://127.0.0.1:8904/"
+  }
+]

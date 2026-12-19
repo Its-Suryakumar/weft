@@ -12,3 +12,9 @@ build/
 # Default build output (unapproved staging) and approved snapshot.
 weft-output/
 weft-public/
+
+# Portfolio test-run artefacts: the owner's personal site content, logs and
+# raw measurements. Kept locally, never published.
+docs/test-runs/2026-12-19-portfolio/
+docs/test-runs/2026-12-19-portfolio.md
+docs/test-runs/*/raw/*/portfolio*

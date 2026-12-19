@@ -1,0 +1,56 @@
+{
+  "site": "pelican-blog",
+  "base_url": "http://127.0.0.1:8903/",
+  "content_selector": "section#content",
+  "discovery": {
+    "fetched": 49,
+    "extracted": 48,
+    "skipped": {
+      "non_html:application/xml": 1
+    },
+    "noindex": 0,
+    "duplicates": 1,
+    "excluded": 0,
+    "warnings": {},
+    "robots": "unavailable",
+    "sitemaps": 0
+  },
+  "timing_seconds": {
+    "crawl": 2.6,
+    "generate": 0.3
+  },
+  "text_fidelity": {
+    "content_fragments_pct": 64.3,
+    "content_chars_pct": 80.7,
+    "all_visible_chars_pct": 41.7,
+    "content_chars": 31828
+  },
+  "hierarchy_fidelity": {
+    "headings_reference": 197,
+    "headings_found_pct": 68.5,
+    "level_match_pct": 100.0,
+    "order_pct": 68.5
+  },
+  "links": {
+    "internal_expected": 251,
+    "resolved_pct": 48.6
+  },
+  "navigation": {
+    "entries": 21,
+    "resolved_to_page": 21,
+    "resolved_to_section": 0
+  },
+  "pages_without_reference_region": 0,
+  "validation_ok": true,
+  "security": {
+    "gate": "pass",
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    }
+  },
+  "output_bytes": 319806
+}

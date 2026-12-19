@@ -1,0 +1,403 @@
+[
+  {
+    "content": {
+      "fragments": 86,
+      "fragments_found": 86,
+      "chars": 1380,
+      "chars_found": 1380,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 106,
+      "fragments_found": 96,
+      "chars": 1711,
+      "chars_found": 1605,
+      "missing_examples": [
+        "Navigation",
+        "Related Topics",
+        "Documentation overview",
+        "Next:",
+        "©. | Powered by",
+        "Sphinx 9.1.1",
+        "&",
+        "Alabaster 1.0.0"
+      ]
+    },
+    "headings": {
+      "reference": 1,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "WEFT documentation (Sphinx build for validation)"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 8,
+      "resolved": 8
+    },
+    "id": "home",
+    "url": "http://127.0.0.1:8902/"
+  },
+  {
+    "content": {
+      "fragments": 204,
+      "fragments_found": 204,
+      "chars": 10841,
+      "chars_found": 10841,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 231,
+      "fragments_found": 212,
+      "chars": 11347,
+      "chars_found": 11017,
+      "missing_examples": [
+        "Navigation",
+        "What we have built so far",
+        "How it works",
+        "WEFT representation format, version 0.1 (draft)",
+        "Implementation status",
+        "Package naming and migration",
+        "Release-readiness audit",
+        "Related Topics"
+      ]
+    },
+    "headings": {
+      "reference": 13,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "Architecture and decision record",
+        "1. Pipeline as implemented",
+        "2. Critical review of BUILD.md",
+        "3. Decisions (BUILD.md §18)",
+        "D1. Manifest and page schema (§18.1)"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "architecture",
+    "url": "http://127.0.0.1:8902/architecture.html"
+  },
+  {
+    "content": {
+      "fragments": 584,
+      "fragments_found": 584,
+      "chars": 9685,
+      "chars_found": 9685,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 637,
+      "fragments_found": 620,
+      "chars": 10359,
+      "chars_found": 10022,
+      "missing_examples": [
+        "What we have built so far",
+        "Architecture and decision record",
+        "WEFT representation format, version 0.1 (draft)",
+        "Implementation status",
+        "Package naming and migration",
+        "Release-readiness audit",
+        "Related Topics",
+        "Documentation overview"
+      ]
+    },
+    "headings": {
+      "reference": 12,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "How it works",
+        "The big picture",
+        "1. Discover (weft-tools build, first half)",
+        "2. Extract",
+        "3. Structure"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "how-it-works",
+    "url": "http://127.0.0.1:8902/how-it-works.html"
+  },
+  {
+    "content": {
+      "fragments": 188,
+      "fragments_found": 188,
+      "chars": 2926,
+      "chars_found": 2926,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 215,
+      "fragments_found": 195,
+      "chars": 3355,
+      "chars_found": 3028,
+      "missing_examples": [
+        "Navigation",
+        "What we have built so far",
+        "How it works",
+        "Architecture and decision record",
+        "WEFT representation format, version 0.1 (draft)",
+        "Security",
+        "Implementation status",
+        "Release-readiness audit"
+      ]
+    },
+    "headings": {
+      "reference": 6,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "Package naming and migration",
+        "The problem",
+        "What changed",
+        "Verified",
+        "Migrating an existing project"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "naming",
+    "url": "http://127.0.0.1:8902/naming.html"
+  },
+  {
+    "content": {
+      "fragments": 373,
+      "fragments_found": 373,
+      "chars": 8786,
+      "chars_found": 8786,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 400,
+      "fragments_found": 384,
+      "chars": 9328,
+      "chars_found": 9026,
+      "missing_examples": [
+        "Navigation",
+        "What we have built so far",
+        "How it works",
+        "Architecture and decision record",
+        "WEFT representation format, version 0.1 (draft)",
+        "Implementation status",
+        "Package naming and migration",
+        "Related Topics"
+      ]
+    },
+    "headings": {
+      "reference": 14,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "Release-readiness audit",
+        "1. How the audit was done",
+        "2. Existing functionality",
+        "2.1 What works (tested)",
+        "2.2 Extraction defects confirmed by probes"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "release-readiness-audit",
+    "url": "http://127.0.0.1:8902/release-readiness-audit.html"
+  },
+  {
+    "content": {
+      "fragments": 67,
+      "fragments_found": 67,
+      "chars": 3260,
+      "chars_found": 3260,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 91,
+      "fragments_found": 71,
+      "chars": 3689,
+      "chars_found": 3318,
+      "missing_examples": [
+        "Navigation",
+        "What we have built so far",
+        "How it works",
+        "Architecture and decision record",
+        "WEFT representation format, version 0.1 (draft)",
+        "Implementation status",
+        "Package naming and migration",
+        "Release-readiness audit"
+      ]
+    },
+    "headings": {
+      "reference": 6,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "Security",
+        "Reporting a vulnerability",
+        "Security model (v0.1)",
+        "What WEFT is designed to guarantee",
+        "What WEFT does not guarantee"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "security",
+    "url": "http://127.0.0.1:8902/security.html"
+  },
+  {
+    "content": {
+      "fragments": 413,
+      "fragments_found": 413,
+      "chars": 5307,
+      "chars_found": 5307,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 453,
+      "fragments_found": 434,
+      "chars": 5873,
+      "chars_found": 5579,
+      "missing_examples": [
+        "What we have built so far",
+        "How it works",
+        "Architecture and decision record",
+        "Security",
+        "Implementation status",
+        "Package naming and migration",
+        "Release-readiness audit",
+        "Related Topics"
+      ]
+    },
+    "headings": {
+      "reference": 12,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "WEFT representation format, version 0.1 (draft)",
+        "1. Discovery",
+        "2. Integrity chain",
+        "3. Manifest (type: \"manifest\")",
+        "4. Site map (type: \"site-map\")"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "specification",
+    "url": "http://127.0.0.1:8902/specification.html"
+  },
+  {
+    "content": {
+      "fragments": 134,
+      "fragments_found": 134,
+      "chars": 3090,
+      "chars_found": 3090,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 160,
+      "fragments_found": 142,
+      "chars": 3544,
+      "chars_found": 3234,
+      "missing_examples": [
+        "Navigation",
+        "What we have built so far",
+        "How it works",
+        "Architecture and decision record",
+        "WEFT representation format, version 0.1 (draft)",
+        "Package naming and migration",
+        "Release-readiness audit",
+        "Related Topics"
+      ]
+    },
+    "headings": {
+      "reference": 5,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "Implementation status",
+        "BUILD.md §22: Version 1 success criteria",
+        "Milestones (BUILD.md §19)",
+        "Not implemented (known)",
+        "Measured so far"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "status",
+    "url": "http://127.0.0.1:8902/status.html"
+  },
+  {
+    "content": {
+      "fragments": 145,
+      "fragments_found": 145,
+      "chars": 4876,
+      "chars_found": 4876,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 172,
+      "fragments_found": 153,
+      "chars": 5319,
+      "chars_found": 4981,
+      "missing_examples": [
+        "Navigation",
+        "How it works",
+        "Architecture and decision record",
+        "WEFT representation format, version 0.1 (draft)",
+        "Implementation status",
+        "Package naming and migration",
+        "Release-readiness audit",
+        "Related Topics"
+      ]
+    },
+    "headings": {
+      "reference": 6,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "What we have built so far",
+        "In one paragraph",
+        "Components",
+        "How it got here",
+        "What is not built yet"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 3,
+      "resolved": 3
+    },
+    "id": "what-we-built",
+    "url": "http://127.0.0.1:8902/what-we-built.html"
+  }
+]

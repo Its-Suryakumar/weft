@@ -1,0 +1,54 @@
+{
+  "site": "mkdocs-click",
+  "base_url": "http://127.0.0.1:8901/",
+  "content_selector": "div[role=main]",
+  "discovery": {
+    "fetched": 38,
+    "extracted": 38,
+    "skipped": {},
+    "noindex": 0,
+    "duplicates": 0,
+    "excluded": 0,
+    "warnings": {},
+    "robots": "unavailable",
+    "sitemaps": 1
+  },
+  "timing_seconds": {
+    "crawl": 2.0,
+    "generate": 0.59
+  },
+  "text_fidelity": {
+    "content_fragments_pct": 100.0,
+    "content_chars_pct": 100.0,
+    "all_visible_chars_pct": 88.0,
+    "content_chars": 194380
+  },
+  "hierarchy_fidelity": {
+    "headings_reference": 242,
+    "headings_found_pct": 100.0,
+    "level_match_pct": 100.0,
+    "order_pct": 100.0
+  },
+  "links": {
+    "internal_expected": 5,
+    "resolved_pct": 100.0
+  },
+  "navigation": {
+    "entries": 0,
+    "resolved_to_page": 0,
+    "resolved_to_section": 0
+  },
+  "pages_without_reference_region": 0,
+  "validation_ok": true,
+  "security": {
+    "gate": "pass",
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 2
+    }
+  },
+  "output_bytes": 556688
+}

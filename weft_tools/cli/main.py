@@ -62,6 +62,15 @@ def init(
     typer.echo(f"wrote {path}")
 
 
+def _shown(path: Path | str) -> str:
+    """A path as the user would type it: relative when it is under the current directory."""
+    p = Path(path).resolve()
+    try:
+        return str(p.relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(p)
+
+
 @app.command()
 def build(config: str = ConfigOpt) -> None:
     """Discover, extract and generate the representation (unapproved staging output)."""
@@ -75,7 +84,7 @@ def build(config: str = ConfigOpt) -> None:
     if crawl.robots_status == "unreachable":
         typer.echo("warning: robots.txt was unreachable, so the site is treated as disallowed (RFC 9309)", err=True)
     result = aw.generate()
-    typer.echo(f"generated {result.page_count} page document(s) in {result.output_dir}")
+    typer.echo(f"generated {result.page_count} page document(s) in {_shown(result.output_dir)}")
     for w in result.warnings:
         typer.echo(f"warning: {w['url']}: {w['warning']}", err=True)
     if result.excluded:
@@ -84,7 +93,7 @@ def build(config: str = ConfigOpt) -> None:
 
 
 @app.command()
-def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--json")) -> None:
+def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--json", help="Print the full result as JSON.")) -> None:
     """Validate the generated representation (schemas, digests, references, unexpected files)."""
     from weft_tools.validation.validator import validate_output
 
@@ -120,7 +129,7 @@ def security_scan(config: str = ConfigOpt) -> None:
                 label += ", accepted"
             typer.echo(f"  [{f.severity.value}] ({label}) {f.rule_id}: {f.evidence} @ {where} (fp {f.fingerprint})")
     typer.echo("not executed: " + ", ".join(n["check"] for n in report.coverage["not_executed"]))
-    typer.echo(f"reports: {report_dir(cfg, base)}")
+    typer.echo(f"reports: {_shown(report_dir(cfg, base))}")
     if report.blocked:
         typer.echo("GATE: BLOCK - " + "; ".join(report.gate.reasons), err=True)
         raise typer.Exit(1)
@@ -145,8 +154,8 @@ def publish(
     except RuntimeError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
-    typer.echo(f"approved {len(result.files)} file(s) into {result.public_dir}")
-    typer.echo(f"approval record: {result.approval_path}")
+    typer.echo(f"approved {len(result.files)} file(s) into {_shown(result.public_dir)}")
+    typer.echo(f"approval record: {_shown(result.approval_path)}")
     typer.echo("deploy by copying the .well-known/ directory of the snapshot to your web root")
 
 

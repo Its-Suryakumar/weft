@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 380" width="1340" height="380" role="img" aria-label="WEFT pipeline: discover, fetch, extract, generate, validate, security scan, gate and publish, serve">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa4b1"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker></defs>
+<rect width="1340" height="380" rx="12" fill="#ffffff"/>
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1d232b" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">WEFT pipeline</text>
+<text x="24" y="58" font-size="13" font-weight="400" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Each stage runs from one weft-tools command (shown below it). Every stage is deterministic; no LLM is involved.</text>
+<rect x="24" y="92" width="150" height="138" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="99.0" y="120" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">1  Discover</text>
+<text x="99.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">robots.txt (RFC 9309)</text>
+<text x="99.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">sitemaps, links, seeds</text>
+<text x="99.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">same-host scope</text>
+<line x1="175" y1="161.0" x2="189" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="190" y="92" width="150" height="138" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="265.0" y="120" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">2  Fetch</text>
+<text x="265.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">HTTP only, rate-limited</text>
+<text x="265.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">redirects re-checked</text>
+<text x="265.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">size caps, noindex</text>
+<line x1="341" y1="161.0" x2="355" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="356" y="92" width="150" height="138" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="431.0" y="120" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">3  Extract</text>
+<text x="431.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">sections, typed blocks</text>
+<text x="431.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">links, navigation</text>
+<text x="431.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">hidden text dropped</text>
+<line x1="507" y1="161.0" x2="521" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="522" y="92" width="150" height="138" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="597.0" y="120" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">4  Generate</text>
+<text x="597.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">manifest, site map,</text>
+<text x="597.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">one file per page</text>
+<text x="597.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">SHA-256 chain</text>
+<line x1="673" y1="161.0" x2="687" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="688" y="92" width="150" height="138" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="763.0" y="120" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">5  Validate</text>
+<text x="763.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">JSON Schemas</text>
+<text x="763.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">digests, references</text>
+<text x="763.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">unexpected files</text>
+<line x1="839" y1="161.0" x2="853" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="854" y="92" width="150" height="138" rx="8" fill="#fdf2e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="929.0" y="120" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">6  Security scan</text>
+<text x="929.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">source HTML and</text>
+<text x="929.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">generated files: secrets,</text>
+<text x="929.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">PII, prompt injection</text>
+<line x1="1005" y1="161.0" x2="1019" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="1020" y="92" width="150" height="138" rx="8" fill="#fdf2e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="1095.0" y="120" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">7  Gate + publish</text>
+<text x="1095.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">block at block_on</text>
+<text x="1095.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">re-validate, re-scan</text>
+<text x="1095.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">approved snapshot</text>
+<line x1="1171" y1="161.0" x2="1185" y2="161.0" stroke="#9aa4b1" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="1186" y="92" width="150" height="138" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1261.0" y="120" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">8  Serve</text>
+<text x="1261.0" y="152" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">approved files only</text>
+<text x="1261.0" y="172" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">digest-checked</text>
+<text x="1261.0" y="192" font-size="11.5" font-weight="400" fill="#1d232b" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">/.well-known/weft.json</text>
+<path d="M30,244 V250 H666 V244" fill="none" stroke="#9aa4b1" stroke-width="1.5"/>
+<text x="348.0" y="268" font-size="12.5" font-weight="600" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">build</text>
+<text x="763.0" y="268" font-size="12.5" font-weight="600" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">validate</text>
+<text x="929.0" y="268" font-size="12.5" font-weight="600" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">security scan</text>
+<text x="1095.0" y="268" font-size="12.5" font-weight="600" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">publish</text>
+<text x="1261.0" y="268" font-size="12.5" font-weight="600" fill="#5b6573" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">serve</text>
+<line x1="1095.0" y1="231" x2="1095.0" y2="254" stroke="#b91c1c" stroke-width="0" />
+<rect x="1000" y="290" width="190" height="48" rx="6" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="1095.0" y="310" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">critical leak in generated files</text>
+<text x="1095.0" y="327" font-size="11.5" font-weight="400" fill="#b91c1c" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">→ BLOCK: nothing is published</text>
+<line x1="1162" y1="231" x2="1162" y2="288" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ahr)"/>
+<text x="24" y="364" font-size="12" font-weight="400" fill="#5b6573" text-anchor="start" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Not in 0.1: JavaScript rendering (JS-only pages are detected and flagged), authenticated crawling, MCP adapter, AI-assisted analysis.</text>
+</svg>

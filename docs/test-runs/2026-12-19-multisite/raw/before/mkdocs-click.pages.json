@@ -1,0 +1,47 @@
+[
+  {
+    "content": {
+      "fragments": 26,
+      "fragments_found": 26,
+      "chars": 2142,
+      "chars_found": 2142,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 79,
+      "fragments_found": 36,
+      "chars": 2988,
+      "chars_found": 2257,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 8,
+      "found": 0,
+      "level_match": 0,
+      "order_lcs": 0,
+      "missing_examples": [
+        "Welcome to Click",
+        "Documentation",
+        "Tutorials",
+        "How to Guides",
+        "Conceptual Guides"
+      ]
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "home",
+    "url": "http://127.0.0.1:8901/"
+  }
+]

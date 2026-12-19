@@ -2,7 +2,7 @@
 
 Status: **draft**. Breaking changes are expected before 1.0. The normative
 JSON Schemas are in [`schemas/`](schemas/) and are generated from
-`weft/schemas/representation.py`.
+`weft_tools/schemas/representation.py`.
 
 ## 1. Discovery
 
@@ -67,16 +67,19 @@ origin serving the files (HTTPS). Signatures are out of scope for 0.1.
 - `content_sha256`: hash of the canonical extracted content (changes only when content changes)
 - `source_modified_at`: when known
 
-`navigation[]` records the home page's `<nav>` links (`text`, `url`, `page_id`,
-`section_id`). In-page links keep their `#fragment`, and `section_id` names the
-section they open.
+`navigation[]` records the home page's navigation links (`<nav>` or
+`role="navigation"`) as `text`, `url`, `page_id`, `section_id`. In-page links
+keep their `#fragment`, and `section_id` names the section they open. Entries
+that differ only by a trailing slash are merged. Links whose text has no
+letter or digit (pagination arrows such as `⟩`) are not menu entries; they are
+kept as page links (`links[]`), with their `rel`.
 
 ## 5. Page document (`type: "page"`)
 
 | Field | Meaning |
 |---|---|
 | `id` | Page id: lower-case path segments `[a-z0-9._-]` joined by `/`; `home` for `/`. |
-| `url` | Canonical URL (same-site `rel=canonical`, else the final fetched URL). |
+| `url` | Canonical URL. A same-host `rel=canonical` is used unless it names another page that was also fetched (for example paginated listings canonicalised to page 1). In that case the page keeps its own URL and the build warns `canonical_points_to_another_page_ignored`. A canonical on another host is ignored with `cross_host_canonical_ignored`. Otherwise the final fetched URL is used. |
 | `title`, `description`, `language` | From `<title>`, meta description, `<html lang>`. |
 | `classification` | Always `public` in 0.1. |
 | `parent`, `children` | Derived hierarchy. |
@@ -88,7 +91,7 @@ section they open.
 | `meta` | Allow-listed meta tags only (Open Graph, `author`, `article:*`, …). |
 | `structured_data[]` | JSON-LD objects exactly as authored on the page. |
 | `source` | Fetched URL, requested URL, time, HTTP status, content type, SHA-256 of the raw body, `Last-Modified`, `ETag`. |
-| `freshness` | `extracted_at`, `source_modified_at`, `content_sha256`. |
+| `freshness` | `extracted_at`, `source_modified_at`, `source_modified_basis`, `content_sha256`. `source_modified_basis` says where the date came from: the first available of `meta` (`article:modified_time`), `json-ld` (`dateModified`), `http` (`Last-Modified`) and `sitemap` (`<lastmod>`). |
 
 ### Sections
 
@@ -102,13 +105,22 @@ Content before the first heading goes in a section with `id: "intro"` and
 `level: 0`. Section ids are unique within a page. The HTML `id` is used when
 present, so `anchor_url` links back to the exact location in the source.
 
+`anchor_kind` says what the `anchor_url` fragment points at:
+
+- `heading`: the heading's own `id`, or the `id` of an element inside it;
+- `container`: the heading has no `id`, so the fragment is the nearest
+  enclosing element with one (for example `<section id="pricing">`). That
+  element starts at or before the section. A container that also holds the
+  page's `<h1>` is not used for any other heading;
+- absent: there is no anchor.
+
 ### Blocks
 
 | `type` | Fields |
 |---|---|
 | `paragraph` | `text` |
-| `list` | `ordered`, `items[]` (nested lists are flattened into item text in 0.1) |
-| `table` | `caption`, `headers[]`, `rows[][]` |
+| `list` | `ordered`, `items[]`, `sublists[]`. `items[i]` is item *i*'s own text. `sublists` is empty when nothing is nested, otherwise it has one entry per item: the list blocks nested in that item (up to 8 levels). A definition list becomes one item per group, `"Term: description"`; several terms or descriptions are joined as `"T1 / T2: D1; D2"`. |
+| `table` | `caption`, `headers[]`, `header_rows[][]`, `rows[][]`. `rowspan` and `colspan` are expanded, so every row has one cell per column. Header rows are `<thead>` rows, or leading rows of only `<th>`. With two or more header rows, `headers` joins each column's labels with `" / "` and `header_rows` keeps them as in the source. Cells of nested tables are not repeated in the outer table. |
 | `code` | `text` (whitespace preserved), `language` |
 | `quote` | `text`, `cite` |
 | `image` | `src`, `alt`, `caption` |
@@ -124,15 +136,30 @@ menu, not containment.
 
 ## 7. What is excluded from extraction
 
-Scripts, styles, forms, iframes and site chrome (`nav`, `aside`, plus
-body-level `header`/`footer`) are excluded. Exception: an element that the
-site's own navigation links to (for example `<footer id="contact">` targeted by
-`href="#contact"`) is treated as content, even outside `<main>`. So are **hidden elements**
-(`hidden`, `aria-hidden="true"`, inline `display:none` or `visibility:hidden`)
-and HTML comments, because a human reader does not see them and they are a
-common carrier for indirect prompt injection. Pages marked `noindex` (meta
-robots or `X-Robots-Tag`) are excluded. So are pages whose path a
-classification rule marks as non-public.
+The following are excluded:
+
+- scripts, styles, forms and iframes;
+- site chrome: `nav` and `aside`, plus `header` and `footer` at body level.
+  ARIA landmark roles count as their elements (`role="navigation"`,
+  `"complementary"`, `"banner"`, `"contentinfo"`).
+  Not chrome:
+  - a `header` that holds the `<h1>`;
+  - a `header` or `footer` inside `article`, `section` or `main`
+    (bylines, dates and tags belong to the content);
+  - an element the site's own navigation links to (for example
+    `<footer id="contact">` targeted by `href="#contact"`), even outside
+    `<main>`;
+- interface links: links that only scroll the page (`#`, `#top`), and
+  permalink glyphs next to headings (a `#…` link whose label is at most
+  three characters, none of them letters or digits, such as `¶` or `#`);
+- elements matching the operator's `extraction.exclude_selectors` (CSS
+  selectors in `weft.yaml`), for decorative text the operator chooses to drop;
+- **hidden elements** (`hidden`, `aria-hidden="true"`, inline `display:none`
+  or `visibility:hidden`) and HTML comments, because a human reader does not
+  see them and they are a common carrier for indirect prompt injection.
+  Hidden elements stay excluded even when navigation points to them;
+- pages marked `noindex` (meta robots or `X-Robots-Tag`);
+- pages whose path a classification rule marks as non-public.
 
 ## 8. Consumer obligations
 

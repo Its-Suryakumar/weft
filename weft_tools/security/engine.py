@@ -278,6 +278,7 @@ def evaluate_gate(config: WeftConfig, findings: list[Finding], validation_ok: bo
     if gate.blocking_findings:
         gate.reasons.append(
             f"{len(gate.blocking_findings)} unaccepted finding(s) at or above '{threshold.value}' severity"
+            + ("" if config.security.block_on_source_findings else " in the generated representation")
         )
     if gate.reasons:
         gate.decision = "block"

@@ -1,0 +1,56 @@
+{
+  "site": "spa-shell",
+  "base_url": "http://127.0.0.1:8904/",
+  "content_selector": "body",
+  "discovery": {
+    "fetched": 1,
+    "extracted": 1,
+    "skipped": {},
+    "noindex": 0,
+    "duplicates": 0,
+    "excluded": 0,
+    "warnings": {
+      "likely_requires_javascript_rendering": 1
+    },
+    "robots": "unavailable",
+    "sitemaps": 0
+  },
+  "timing_seconds": {
+    "crawl": 0.14,
+    "generate": 0.0
+  },
+  "text_fidelity": {
+    "content_fragments_pct": null,
+    "content_chars_pct": null,
+    "all_visible_chars_pct": null,
+    "content_chars": 0
+  },
+  "hierarchy_fidelity": {
+    "headings_reference": 0,
+    "headings_found_pct": null,
+    "level_match_pct": null,
+    "order_pct": null
+  },
+  "links": {
+    "internal_expected": 0,
+    "resolved_pct": null
+  },
+  "navigation": {
+    "entries": 0,
+    "resolved_to_page": 0,
+    "resolved_to_section": 0
+  },
+  "pages_without_reference_region": 0,
+  "validation_ok": true,
+  "security": {
+    "gate": "pass",
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    }
+  },
+  "output_bytes": 2822
+}

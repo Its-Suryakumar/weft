@@ -1,0 +1,1484 @@
+[
+  {
+    "content": {
+      "fragments": 26,
+      "fragments_found": 26,
+      "chars": 2142,
+      "chars_found": 2142,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 79,
+      "fragments_found": 36,
+      "chars": 2988,
+      "chars_found": 2257,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 8,
+      "found": 8,
+      "level_match": 8,
+      "order_lcs": 8,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "home",
+    "url": "http://127.0.0.1:8901/"
+  },
+  {
+    "content": {
+      "fragments": 158,
+      "fragments_found": 158,
+      "chars": 12872,
+      "chars_found": 12872,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 211,
+      "fragments_found": 170,
+      "chars": 13784,
+      "chars_found": 13084,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 8,
+      "found": 8,
+      "level_match": 8,
+      "order_lcs": 8,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "advanced",
+    "url": "http://127.0.0.1:8901/advanced/"
+  },
+  {
+    "content": {
+      "fragments": 95,
+      "fragments_found": 95,
+      "chars": 2665,
+      "chars_found": 2665,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 152,
+      "fragments_found": 112,
+      "chars": 3502,
+      "chars_found": 2800,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 12,
+      "found": 12,
+      "level_match": 12,
+      "order_lcs": 12,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "api",
+    "url": "http://127.0.0.1:8901/api/"
+  },
+  {
+    "content": {
+      "fragments": 40,
+      "fragments_found": 40,
+      "chars": 4685,
+      "chars_found": 4685,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 87,
+      "fragments_found": 44,
+      "chars": 5450,
+      "chars_found": 4725,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 2,
+      "found": 2,
+      "level_match": 2,
+      "order_lcs": 2,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "arguments",
+    "url": "http://127.0.0.1:8901/arguments/"
+  },
+  {
+    "content": {
+      "fragments": 2,
+      "fragments_found": 2,
+      "chars": 30,
+      "chars_found": 30,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 48,
+      "fragments_found": 5,
+      "chars": 772,
+      "chars_found": 45,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 1,
+      "found": 1,
+      "level_match": 1,
+      "order_lcs": 1,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "changes",
+    "url": "http://127.0.0.1:8901/changes/"
+  },
+  {
+    "content": {
+      "fragments": 45,
+      "fragments_found": 45,
+      "chars": 2645,
+      "chars_found": 2645,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 92,
+      "fragments_found": 49,
+      "chars": 3419,
+      "chars_found": 2699,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 2,
+      "found": 2,
+      "level_match": 2,
+      "order_lcs": 2,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "click-concepts",
+    "url": "http://127.0.0.1:8901/click-concepts/"
+  },
+  {
+    "content": {
+      "fragments": 18,
+      "fragments_found": 18,
+      "chars": 890,
+      "chars_found": 890,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 65,
+      "fragments_found": 22,
+      "chars": 1662,
+      "chars_found": 955,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 2,
+      "found": 2,
+      "level_match": 2,
+      "order_lcs": 2,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "command-line-reference",
+    "url": "http://127.0.0.1:8901/command-line-reference/"
+  },
+  {
+    "content": {
+      "fragments": 147,
+      "fragments_found": 147,
+      "chars": 10169,
+      "chars_found": 10169,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 196,
+      "fragments_found": 153,
+      "chars": 10963,
+      "chars_found": 10260,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 17,
+      "found": 17,
+      "level_match": 17,
+      "order_lcs": 17,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "commands-and-groups",
+    "url": "http://127.0.0.1:8901/commands-and-groups/"
+  },
+  {
+    "content": {
+      "fragments": 156,
+      "fragments_found": 156,
+      "chars": 13201,
+      "chars_found": 13201,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 210,
+      "fragments_found": 168,
+      "chars": 14118,
+      "chars_found": 13418,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 10,
+      "found": 10,
+      "level_match": 10,
+      "order_lcs": 10,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 1,
+      "resolved": 1
+    },
+    "id": "commands",
+    "url": "http://127.0.0.1:8901/commands/"
+  },
+  {
+    "content": {
+      "fragments": 159,
+      "fragments_found": 159,
+      "chars": 11840,
+      "chars_found": 11840,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 208,
+      "fragments_found": 166,
+      "chars": 12655,
+      "chars_found": 11944,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 14,
+      "found": 14,
+      "level_match": 14,
+      "order_lcs": 14,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "complex",
+    "url": "http://127.0.0.1:8901/complex/"
+  },
+  {
+    "content": {
+      "fragments": 51,
+      "fragments_found": 51,
+      "chars": 2229,
+      "chars_found": 2229,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 99,
+      "fragments_found": 56,
+      "chars": 3024,
+      "chars_found": 2293,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "contrib",
+    "url": "http://127.0.0.1:8901/contrib/"
+  },
+  {
+    "content": {
+      "fragments": 32,
+      "fragments_found": 32,
+      "chars": 964,
+      "chars_found": 964,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 81,
+      "fragments_found": 39,
+      "chars": 1754,
+      "chars_found": 1039,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 4,
+      "found": 4,
+      "level_match": 4,
+      "order_lcs": 4,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "contributing",
+    "url": "http://127.0.0.1:8901/contributing/"
+  },
+  {
+    "content": {
+      "fragments": 7,
+      "fragments_found": 7,
+      "chars": 870,
+      "chars_found": 870,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 54,
+      "fragments_found": 12,
+      "chars": 1646,
+      "chars_found": 938,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 2,
+      "found": 2,
+      "level_match": 2,
+      "order_lcs": 2,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "design-opinions",
+    "url": "http://127.0.0.1:8901/design-opinions/"
+  },
+  {
+    "content": {
+      "fragments": 111,
+      "fragments_found": 111,
+      "chars": 8635,
+      "chars_found": 8635,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 167,
+      "fragments_found": 126,
+      "chars": 9596,
+      "chars_found": 8891,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 11,
+      "found": 11,
+      "level_match": 11,
+      "order_lcs": 11,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "documentation",
+    "url": "http://127.0.0.1:8901/documentation/"
+  },
+  {
+    "content": {
+      "fragments": 38,
+      "fragments_found": 38,
+      "chars": 1953,
+      "chars_found": 1953,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 86,
+      "fragments_found": 43,
+      "chars": 2735,
+      "chars_found": 2023,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "entry-points",
+    "url": "http://127.0.0.1:8901/entry-points/"
+  },
+  {
+    "content": {
+      "fragments": 136,
+      "fragments_found": 136,
+      "chars": 5041,
+      "chars_found": 5041,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 186,
+      "fragments_found": 145,
+      "chars": 5908,
+      "chars_found": 5197,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 5,
+      "found": 5,
+      "level_match": 5,
+      "order_lcs": 5,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "exceptions",
+    "url": "http://127.0.0.1:8901/exceptions/"
+  },
+  {
+    "content": {
+      "fragments": 48,
+      "fragments_found": 48,
+      "chars": 3100,
+      "chars_found": 3100,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 96,
+      "fragments_found": 53,
+      "chars": 3878,
+      "chars_found": 3159,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "extending-click",
+    "url": "http://127.0.0.1:8901/extending-click/"
+  },
+  {
+    "content": {
+      "fragments": 225,
+      "fragments_found": 225,
+      "chars": 10189,
+      "chars_found": 10189,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 272,
+      "fragments_found": 230,
+      "chars": 10957,
+      "chars_found": 10252,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 15,
+      "found": 15,
+      "level_match": 15,
+      "order_lcs": 15,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 2,
+      "resolved": 2
+    },
+    "id": "faqs",
+    "url": "http://127.0.0.1:8901/faqs/"
+  },
+  {
+    "content": {
+      "fragments": 48,
+      "fragments_found": 48,
+      "chars": 3230,
+      "chars_found": 3230,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 96,
+      "fragments_found": 53,
+      "chars": 4020,
+      "chars_found": 3295,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "handling-files",
+    "url": "http://127.0.0.1:8901/handling-files/"
+  },
+  {
+    "content": {
+      "fragments": 4,
+      "fragments_found": 4,
+      "chars": 71,
+      "chars_found": 71,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 52,
+      "fragments_found": 9,
+      "chars": 874,
+      "chars_found": 160,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "license",
+    "url": "http://127.0.0.1:8901/license/"
+  },
+  {
+    "content": {
+      "fragments": 24,
+      "fragments_found": 24,
+      "chars": 2122,
+      "chars_found": 2122,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 73,
+      "fragments_found": 31,
+      "chars": 2932,
+      "chars_found": 2232,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 4,
+      "found": 4,
+      "level_match": 4,
+      "order_lcs": 4,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "option-decorators",
+    "url": "http://127.0.0.1:8901/option-decorators/"
+  },
+  {
+    "content": {
+      "fragments": 674,
+      "fragments_found": 674,
+      "chars": 21155,
+      "chars_found": 21155,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 735,
+      "fragments_found": 693,
+      "chars": 22188,
+      "chars_found": 21470,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 28,
+      "found": 28,
+      "level_match": 28,
+      "order_lcs": 28,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "options",
+    "url": "http://127.0.0.1:8901/options/"
+  },
+  {
+    "content": {
+      "fragments": 257,
+      "fragments_found": 257,
+      "chars": 7184,
+      "chars_found": 7184,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 307,
+      "fragments_found": 263,
+      "chars": 8031,
+      "chars_found": 7297,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 7,
+      "found": 7,
+      "level_match": 7,
+      "order_lcs": 7,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "parameter-types",
+    "url": "http://127.0.0.1:8901/parameter-types/"
+  },
+  {
+    "content": {
+      "fragments": 4,
+      "fragments_found": 4,
+      "chars": 1943,
+      "chars_found": 1943,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 50,
+      "fragments_found": 9,
+      "chars": 2688,
+      "chars_found": 1980,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 1,
+      "found": 1,
+      "level_match": 1,
+      "order_lcs": 1,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "parameters",
+    "url": "http://127.0.0.1:8901/parameters/"
+  },
+  {
+    "content": {
+      "fragments": 57,
+      "fragments_found": 57,
+      "chars": 4129,
+      "chars_found": 4129,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 108,
+      "fragments_found": 65,
+      "chars": 4973,
+      "chars_found": 4257,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 6,
+      "found": 6,
+      "level_match": 6,
+      "order_lcs": 6,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "prompts",
+    "url": "http://127.0.0.1:8901/prompts/"
+  },
+  {
+    "content": {
+      "fragments": 103,
+      "fragments_found": 103,
+      "chars": 5652,
+      "chars_found": 5652,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 156,
+      "fragments_found": 114,
+      "chars": 6531,
+      "chars_found": 5817,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 8,
+      "found": 8,
+      "level_match": 8,
+      "order_lcs": 8,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "quickstart",
+    "url": "http://127.0.0.1:8901/quickstart/"
+  },
+  {
+    "content": {
+      "fragments": 4,
+      "fragments_found": 4,
+      "chars": 49,
+      "chars_found": 49,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 50,
+      "fragments_found": 7,
+      "chars": 806,
+      "chars_found": 94,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 1,
+      "found": 1,
+      "level_match": 1,
+      "order_lcs": 1,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "setuptools",
+    "url": "http://127.0.0.1:8901/setuptools/"
+  },
+  {
+    "content": {
+      "fragments": 131,
+      "fragments_found": 131,
+      "chars": 9307,
+      "chars_found": 9307,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 181,
+      "fragments_found": 140,
+      "chars": 10152,
+      "chars_found": 9445,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 5,
+      "found": 5,
+      "level_match": 5,
+      "order_lcs": 5,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "shell-completion",
+    "url": "http://127.0.0.1:8901/shell-completion/"
+  },
+  {
+    "content": {
+      "fragments": 88,
+      "fragments_found": 88,
+      "chars": 3305,
+      "chars_found": 3305,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 139,
+      "fragments_found": 96,
+      "chars": 4163,
+      "chars_found": 3466,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 6,
+      "found": 6,
+      "level_match": 6,
+      "order_lcs": 6,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "standalone-apps-briefcase",
+    "url": "http://127.0.0.1:8901/standalone-apps-briefcase/"
+  },
+  {
+    "content": {
+      "fragments": 132,
+      "fragments_found": 132,
+      "chars": 5825,
+      "chars_found": 5825,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 185,
+      "fragments_found": 143,
+      "chars": 6701,
+      "chars_found": 6008,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 8,
+      "found": 8,
+      "level_match": 8,
+      "order_lcs": 8,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 1,
+      "resolved": 1
+    },
+    "id": "standalone-apps-nuitka",
+    "url": "http://127.0.0.1:8901/standalone-apps-nuitka/"
+  },
+  {
+    "content": {
+      "fragments": 36,
+      "fragments_found": 36,
+      "chars": 1894,
+      "chars_found": 1894,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 84,
+      "fragments_found": 43,
+      "chars": 2692,
+      "chars_found": 1996,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context",
+        "Advanced Groups and Context"
+      ]
+    },
+    "headings": {
+      "reference": 4,
+      "found": 4,
+      "level_match": 4,
+      "order_lcs": 4,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "support-multiple-versions",
+    "url": "http://127.0.0.1:8901/support-multiple-versions/"
+  },
+  {
+    "content": {
+      "fragments": 100,
+      "fragments_found": 100,
+      "chars": 7247,
+      "chars_found": 7247,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 150,
+      "fragments_found": 107,
+      "chars": 8069,
+      "chars_found": 7361,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 6,
+      "found": 6,
+      "level_match": 6,
+      "order_lcs": 6,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "testing",
+    "url": "http://127.0.0.1:8901/testing/"
+  },
+  {
+    "content": {
+      "fragments": 29,
+      "fragments_found": 29,
+      "chars": 4111,
+      "chars_found": 4111,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 75,
+      "fragments_found": 33,
+      "chars": 4861,
+      "chars_found": 4145,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 1,
+      "found": 1,
+      "level_match": 1,
+      "order_lcs": 1,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "unicode-support",
+    "url": "http://127.0.0.1:8901/unicode-support/"
+  },
+  {
+    "content": {
+      "fragments": 29,
+      "fragments_found": 29,
+      "chars": 1343,
+      "chars_found": 1343,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 76,
+      "fragments_found": 34,
+      "chars": 2114,
+      "chars_found": 1401,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 7,
+      "found": 7,
+      "level_match": 7,
+      "order_lcs": 7,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 1,
+      "resolved": 1
+    },
+    "id": "upgrade-guides",
+    "url": "http://127.0.0.1:8901/upgrade-guides/"
+  },
+  {
+    "content": {
+      "fragments": 118,
+      "fragments_found": 118,
+      "chars": 11043,
+      "chars_found": 11043,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 174,
+      "fragments_found": 132,
+      "chars": 11993,
+      "chars_found": 11271,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context"
+      ]
+    },
+    "headings": {
+      "reference": 11,
+      "found": 11,
+      "level_match": 11,
+      "order_lcs": 11,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "utils",
+    "url": "http://127.0.0.1:8901/utils/"
+  },
+  {
+    "content": {
+      "fragments": 19,
+      "fragments_found": 19,
+      "chars": 1020,
+      "chars_found": 1020,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 67,
+      "fragments_found": 24,
+      "chars": 1805,
+      "chars_found": 1081,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "virtualenv",
+    "url": "http://127.0.0.1:8901/virtualenv/"
+  },
+  {
+    "content": {
+      "fragments": 72,
+      "fragments_found": 72,
+      "chars": 6718,
+      "chars_found": 6718,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 122,
+      "fragments_found": 79,
+      "chars": 7547,
+      "chars_found": 6823,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "API",
+        "Arguments",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics"
+      ]
+    },
+    "headings": {
+      "reference": 5,
+      "found": 5,
+      "level_match": 5,
+      "order_lcs": 5,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "why",
+    "url": "http://127.0.0.1:8901/why/"
+  },
+  {
+    "content": {
+      "fragments": 44,
+      "fragments_found": 44,
+      "chars": 2912,
+      "chars_found": 2912,
+      "missing_examples": []
+    },
+    "all_visible": {
+      "fragments": 92,
+      "fragments_found": 51,
+      "chars": 3709,
+      "chars_found": 3008,
+      "missing_examples": [
+        "Click documentation (content mirror for WEFT validation)",
+        "Home",
+        "Advanced Patterns",
+        "Changes",
+        "Click Concepts",
+        "General Command Line Topics",
+        "Basic Commands, Groups, Context",
+        "Advanced Groups and Context"
+      ]
+    },
+    "headings": {
+      "reference": 3,
+      "found": 3,
+      "level_match": 3,
+      "order_lcs": 3,
+      "missing_examples": []
+    },
+    "region_found": true,
+    "links": {
+      "expected": 0,
+      "resolved": 0
+    },
+    "id": "wincmd",
+    "url": "http://127.0.0.1:8901/wincmd/"
+  }
+]
