@@ -17,12 +17,12 @@ import json
 import shutil
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
-from weft.config import WeftConfig
-from weft.generation.builder import BUILD_MARKER, _safe_replace_dir, dump_json
-from weft.security.engine import SecurityReport, representation_digest, run_security_scan
+from weft_tools.config import LEGACY_WORKSPACE, WeftConfig
+from weft_tools.generation.builder import BUILD_MARKER, _safe_replace_dir, dump_json
+from weft_tools.security.engine import SecurityReport, representation_digest, run_security_scan
 
 APPROVAL_FILE = "approval.json"
 
@@ -71,7 +71,7 @@ def publish(config: WeftConfig, base_dir: str | Path = ".", *, approved_by: str)
             data = src.read_bytes()
             dest.write_bytes(data)
             files[rel] = hashlib.sha256(data).hexdigest()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         (staged / BUILD_MARKER).write_bytes(dump_json({"approved_at": now.isoformat()}))
         if representation_digest(staged) != digest_before:
             raise PublishBlocked(["snapshot digest differs from the scanned representation"], report)
@@ -103,7 +103,12 @@ def load_approved_files(config: WeftConfig, base_dir: str | Path = ".") -> dict[
     approval_path = base / config.output.workspace / APPROVAL_FILE
     public_dir = base / config.output.public_directory
     if not approval_path.is_file():
-        raise ApprovalError("no approval record found; run `weft publish` first")
+        hint = ""
+        legacy = base / LEGACY_WORKSPACE / APPROVAL_FILE
+        if config.output.workspace != LEGACY_WORKSPACE and legacy.is_file():
+            hint = (f" (found {LEGACY_WORKSPACE}/{APPROVAL_FILE} from an older version: run "
+                    "`weft-tools publish` again, or set output.workspace: .weft in weft.yaml)")
+        raise ApprovalError("no approval record found; run `weft-tools publish` first" + hint)
     approval = json.loads(approval_path.read_text(encoding="utf-8"))
     expected: dict[str, str] = approval["files"]
     files: dict[str, bytes] = {}

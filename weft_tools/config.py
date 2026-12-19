@@ -16,9 +16,13 @@ from urllib.parse import urlsplit
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from weft.schemas.representation import Classification
+from weft_tools.schemas.representation import Classification
 
 DEFAULT_CONFIG_FILE = "weft.yaml"
+#: Default private workspace. ``.weft`` was the 0.1.0.dev0 default; it was changed
+#: because the unrelated ``weft`` package on PyPI keeps its own state in ``.weft/``.
+DEFAULT_WORKSPACE = ".weft-tools"
+LEGACY_WORKSPACE = ".weft"
 _CREDENTIAL_KEY = re.compile(r"(password|passwd|secret|token|api[_-]?key|credential)", re.I)
 
 
@@ -67,7 +71,7 @@ class ClassificationRule(_Strict):
 class OutputConfig(_Strict):
     directory: str = "weft-output"
     public_directory: str = "weft-public"
-    workspace: str = ".weft"
+    workspace: str = DEFAULT_WORKSPACE
 
 
 class AcceptedRisk(_Strict):

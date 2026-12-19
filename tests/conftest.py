@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "examples"))
 
 from sitekit import Site  # noqa: E402
 
-from weft import Weft  # noqa: E402
-from weft.config import WeftConfig  # noqa: E402
+from weft_tools import Weft  # noqa: E402
+from weft_tools.config import WeftConfig  # noqa: E402
 
 
 def make_config(base: str, **overrides) -> WeftConfig:

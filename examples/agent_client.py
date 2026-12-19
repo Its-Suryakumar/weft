@@ -1,6 +1,6 @@
 """An independent, deterministic agent that consumes a WEFT representation.
 
-It deliberately does not import the ``weft`` package: it knows only a site's
+It deliberately does not import the ``weft_tools`` package: it knows only a site's
 base URL and the published discovery convention (``/.well-known/weft.json``).
 It uses only the Python standard library.
 

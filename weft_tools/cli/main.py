@@ -1,4 +1,4 @@
-"""``weft`` command-line interface.
+"""``weft-tools`` command-line interface (also ``python -m weft_tools``).
 
 Exit codes: 0 success, 1 blocked or invalid, 2 usage/configuration error.
 """
@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
-from weft import SPEC_VERSION, __version__
-from weft.config import DEFAULT_CONFIG_FILE, WeftConfig, load_config, render_default_config
+from weft_tools import SPEC_VERSION, __version__
+from weft_tools.config import DEFAULT_CONFIG_FILE, WeftConfig, load_config, render_default_config
 
-app = typer.Typer(help="WEFT: make websites understandable to AI agents, and check what you expose.",
+app = typer.Typer(name="weft-tools",
+                  help="WEFT: make websites understandable to AI agents, and check what you expose.",
                   no_args_is_help=True, add_completion=False)
 security_app = typer.Typer(help="Security assurance commands.", no_args_is_help=True)
 app.add_typer(security_app, name="security")
@@ -25,7 +25,7 @@ ConfigOpt = typer.Option(DEFAULT_CONFIG_FILE, "--config", "-c", help="Path to we
 def _load(config: str) -> tuple[WeftConfig, Path]:
     path = Path(config)
     if not path.is_file():
-        typer.echo(f"error: {path} not found. Run `weft init --url <site>` first.", err=True)
+        typer.echo(f"error: {path} not found. Run `weft-tools init --url <site>` first.", err=True)
         raise typer.Exit(2)
     try:
         return load_config(path), path.parent
@@ -37,13 +37,13 @@ def _load(config: str) -> tuple[WeftConfig, Path]:
 @app.command()
 def version() -> None:
     """Show tool and format versions."""
-    typer.echo(f"weft {__version__} (representation format {SPEC_VERSION})")
+    typer.echo(f"weft-tools {__version__} (representation format {SPEC_VERSION})")
 
 
 @app.command()
 def init(
     url: str = typer.Option(..., help="Website URL you own or are authorised to process."),
-    name: Optional[str] = typer.Option(None, help="Site name."),
+    name: str | None = typer.Option(None, help="Site name."),
     config: str = ConfigOpt,
     force: bool = typer.Option(False, help="Overwrite an existing configuration file."),
 ) -> None:
@@ -65,7 +65,7 @@ def init(
 @app.command()
 def build(config: str = ConfigOpt) -> None:
     """Discover, extract and generate the representation (unapproved staging output)."""
-    from weft.sdk import Weft
+    from weft_tools.sdk import Weft
 
     cfg, base = _load(config)
     aw = Weft(config=cfg, base_dir=base)
@@ -80,13 +80,13 @@ def build(config: str = ConfigOpt) -> None:
         typer.echo(f"warning: {w['url']}: {w['warning']}", err=True)
     if result.excluded:
         typer.echo(f"excluded {len(result.excluded)} non-public page(s) by classification rules")
-    typer.echo("next: weft validate && weft security scan")
+    typer.echo("next: weft-tools validate && weft-tools security scan")
 
 
 @app.command()
 def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--json")) -> None:
     """Validate the generated representation (schemas, digests, references, unexpected files)."""
-    from weft.validation.validator import validate_output
+    from weft_tools.validation.validator import validate_output
 
     cfg, base = _load(config)
     report = validate_output(base / cfg.output.directory)
@@ -103,8 +103,8 @@ def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--jso
 @security_app.command("scan")
 def security_scan(config: str = ConfigOpt) -> None:
     """Run deterministic security checks and evaluate the publishing gate."""
-    from weft.security.engine import run_security_scan
-    from weft.security.reporting import report_dir
+    from weft_tools.security.engine import run_security_scan
+    from weft_tools.security.reporting import report_dir
 
     cfg, base = _load(config)
     report = run_security_scan(cfg, base)
@@ -133,8 +133,8 @@ def publish(
     config: str = ConfigOpt,
 ) -> None:
     """Re-validate, re-scan and, if the gate passes, write the approved snapshot."""
-    from weft.publishing.publisher import PublishBlocked
-    from weft.publishing.publisher import publish as do_publish
+    from weft_tools.publishing.publisher import PublishBlocked
+    from weft_tools.publishing.publisher import publish as do_publish
 
     cfg, base = _load(config)
     try:
@@ -157,8 +157,8 @@ def serve(
     port: int = typer.Option(8765),
 ) -> None:
     """Serve the approved snapshot over HTTP (refuses unapproved or modified files)."""
-    from weft.publishing.publisher import ApprovalError, load_approved_files
-    from weft.publishing.server import make_server
+    from weft_tools.publishing.publisher import ApprovalError, load_approved_files
+    from weft_tools.publishing.server import make_server
 
     cfg, base = _load(config)
     try:
@@ -179,7 +179,7 @@ def serve(
 @app.command()
 def schema(output: str = typer.Option("specification/schemas", help="Directory for JSON Schema files.")) -> None:
     """Export JSON Schemas for the representation documents."""
-    from weft.schemas.export import write_schemas
+    from weft_tools.schemas.export import write_schemas
 
     for path in write_schemas(Path(output)):
         typer.echo(f"wrote {path}")

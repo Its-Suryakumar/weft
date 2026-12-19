@@ -7,6 +7,7 @@ build/
 *.egg-info/
 
 # WEFT workspace: source cache, security reports, approval records.
+.weft-tools/
 .weft/
 # Default build output (unapproved staging) and approved snapshot.
 weft-output/

@@ -5,9 +5,9 @@ import pytest
 from conftest import make_config
 from sitekit import Site
 
-from weft.discovery.crawler import Crawler
-from weft.discovery.robots import RobotsPolicy
-from weft.discovery.urls import CrawlScope, normalize_url, page_id_for, redact_url
+from weft_tools.discovery.crawler import Crawler
+from weft_tools.discovery.robots import RobotsPolicy
+from weft_tools.discovery.urls import CrawlScope, normalize_url, page_id_for, redact_url
 
 
 @pytest.mark.parametrize(

@@ -7,9 +7,9 @@ import jsonschema
 import pytest
 from sitekit import Site
 
-from weft.schemas.export import render
-from weft.schemas.representation import DOCUMENT_MODELS
-from weft.validation.validator import validate_output
+from weft_tools.schemas.export import render
+from weft_tools.schemas.representation import DOCUMENT_MODELS
+from weft_tools.validation.validator import validate_output
 
 WK = ".well-known/weft"
 
@@ -27,8 +27,8 @@ def test_build_writes_expected_layout(build_site, tmp_path):
     pages = sorted(p.relative_to(out / WK / "pages").as_posix() for p in (out / WK / "pages").rglob("*.json"))
     assert pages == ["about.json", "contact.json", "experience.json", "home.json", "projects.json",
                      "projects/project-a.json", "projects/project-b.json"]
-    assert not (out / ".weft").exists(), "workspace must not be inside the output"
-    assert (tmp_path / ".weft" / "build.json").is_file()
+    assert not (out / ".weft-tools").exists(), "workspace must not be inside the output"
+    assert (tmp_path / ".weft-tools" / "build.json").is_file()
 
 
 def test_hierarchy_and_link_resolution(build_site):
@@ -133,7 +133,7 @@ def test_validator_rejects_unknown_fields_and_escaping_hrefs(build_site):
 def test_builder_refuses_to_overwrite_foreign_directory(tmp_path):
     from conftest import make_config
 
-    from weft import Weft
+    from weft_tools import Weft
 
     (tmp_path / "weft-output").mkdir()
     (tmp_path / "weft-output" / "precious.txt").write_text("keep me")

@@ -19,18 +19,19 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from collections.abc import Iterator
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from weft import __version__
-from weft.config import WeftConfig
-from weft.generation.builder import BUILD_MARKER
-from weft.schemas.representation import Classification
-from weft.security.findings import (
+from weft_tools import __version__
+from weft_tools.config import WeftConfig
+from weft_tools.generation.builder import BUILD_MARKER
+from weft_tools.schemas.representation import Classification
+from weft_tools.security.findings import (
     Confidence,
     Finding,
     Location,
@@ -40,8 +41,8 @@ from weft.security.findings import (
     redact,
     value_hash,
 )
-from weft.security.scanners.builtin import RULESET_VERSION, Match, all_rules, scan_text
-from weft.validation.validator import validate_output
+from weft_tools.security.scanners.builtin import RULESET_VERSION, Match, all_rules, scan_text
+from weft_tools.validation.validator import validate_output
 
 REPORT_VERSION = "0.1"
 MAX_SCAN_BYTES = 10_000_000
@@ -152,7 +153,7 @@ def _short(value: str, limit: int = 120) -> str:
 def _scan_sources(workspace: Path, findings: list[Finding], executed: list[str], not_executed: list[dict]) -> None:
     record_path = workspace / "build.json"
     if not record_path.is_file():
-        not_executed.append({"check": "source-stage-scan", "reason": "No build record found; run `weft build` first."})
+        not_executed.append({"check": "source-stage-scan", "reason": "No build record found; run `weft-tools build` first."})
         return
     record = json.loads(record_path.read_text(encoding="utf-8"))
     scanned = 0
@@ -272,7 +273,7 @@ def run_security_scan(
     config: WeftConfig, base_dir: str | Path = ".", now: datetime | None = None, write: bool = True
 ) -> SecurityReport:
     base = Path(base_dir)
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     output_dir = base / config.output.directory
     workspace = base / config.output.workspace
     findings: list[Finding] = []
@@ -301,7 +302,7 @@ def run_security_scan(
         "accepted": sum(1 for f in findings if f.accepted),
     }
     report = SecurityReport(
-        tool={"name": "weft", "version": __version__, "ruleset": f"builtin {RULESET_VERSION}",
+        tool={"name": "weft-tools", "version": __version__, "ruleset": f"builtin {RULESET_VERSION}",
               "rule_count": len(all_rules())},
         generated_at=now,
         target={"site_url": config.site.url, "output_dir": config.output.directory},
@@ -313,7 +314,7 @@ def run_security_scan(
         gate=gate,
     )
     if write:
-        from weft.security.reporting import write_reports
+        from weft_tools.security.reporting import write_reports
 
         write_reports(report, config, base)
     return report

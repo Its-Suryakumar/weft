@@ -6,11 +6,11 @@ from datetime import date, timedelta
 import pytest
 from sitekit import Site
 
-from weft.config import WeftConfig
-from weft.security.engine import run_security_scan
-from weft.security.findings import Severity, Stage, redact
-from weft.security.reporting import report_dir
-from weft.security.scanners.builtin import scan_text
+from weft_tools.config import WeftConfig
+from weft_tools.security.engine import run_security_scan
+from weft_tools.security.findings import Severity, Stage, redact
+from weft_tools.security.reporting import report_dir
+from weft_tools.security.scanners.builtin import scan_text
 
 PAGE = "<html><head><title>Leaky</title></head><body><main><h1>Leaky</h1>{body}</main></body></html>"
 
@@ -77,7 +77,7 @@ def test_leak_in_visible_content_blocks_publishing(build_site, tmp_path, secrets
     assert gen[0].location.json_pointer.startswith("/sections/")
     src = [f for f in report.findings if f.rule_id == "aws-access-key-id" and f.stage is Stage.SOURCE]
     assert src and src[0].propagated_to_representation is True
-    for path in (tmp_path / ".weft/reports").iterdir():
+    for path in (tmp_path / ".weft-tools/reports").iterdir():
         assert secrets.aws_key_id not in path.read_text(), f"secret leaked into {path.name}"
 
 
@@ -132,12 +132,12 @@ def test_classified_page_in_output_is_critical(build_site):
 def test_report_contents_and_coverage_are_honest(build_site, tmp_path):
     aw, _ = build_site()
     report = aw.security_scan()
-    data = json.loads((tmp_path / ".weft/reports/security-report.json").read_text())
+    data = json.loads((tmp_path / ".weft-tools/reports/security-report.json").read_text())
     not_executed = {n["check"] for n in data["coverage"]["not_executed"]}
     assert {"source-code-repository", "agent-attack-simulation", "javascript-rendered-content"} <= not_executed
     assert "does not prove" in data["disclaimer"]
     assert data["representation_digest"] == report.representation_digest
-    sarif = json.loads((tmp_path / ".weft/reports/security-report.sarif").read_text())
+    sarif = json.loads((tmp_path / ".weft-tools/reports/security-report.sarif").read_text())
     assert sarif["version"] == "2.1.0" and sarif["runs"][0]["tool"]["driver"]["name"] == "WEFT"
     rule_ids = {r["id"] for r in sarif["runs"][0]["tool"]["driver"]["rules"]}
     assert all(r["ruleId"] in rule_ids for r in sarif["runs"][0]["results"])
@@ -156,7 +156,7 @@ def test_fixture_site_findings(build_site):
 
 def test_reports_are_never_written_into_output(tmp_path):
     cfg = WeftConfig.model_validate({"site": {"url": "https://e.com"},
-                                         "output": {"directory": "out", "workspace": "out/.weft"}})
+                                         "output": {"directory": "out", "workspace": "out/.weft-tools"}})
     with pytest.raises(RuntimeError, match="refusing"):
         report_dir(cfg, tmp_path)
 

@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from weft import SPEC_VERSION
-from weft.schemas.representation import DOCUMENT_MODELS
+from weft_tools import SPEC_VERSION
+from weft_tools.schemas.representation import DOCUMENT_MODELS
 
 SCHEMA_BASE = "https://github.com/Its-Suryakumar/agentweb/blob/main/specification/schemas"
 

@@ -11,11 +11,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from weft import __version__
-from weft.config import WeftConfig
-from weft.security.engine import SecurityReport
-from weft.security.findings import Severity, Stage
-from weft.security.scanners.builtin import all_rules
+from weft_tools import __version__
+from weft_tools.config import WeftConfig
+from weft_tools.security.engine import SecurityReport
+from weft_tools.security.findings import Severity, Stage
+from weft_tools.security.scanners.builtin import all_rules
 
 _SARIF_LEVEL = {
     Severity.CRITICAL: "error", Severity.HIGH: "error", Severity.MEDIUM: "warning",

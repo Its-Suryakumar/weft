@@ -17,9 +17,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from weft import SPEC_VERSION
-from weft.generation.builder import BUILD_MARKER, MANIFEST_PATH, sha256_bytes
-from weft.schemas.representation import Manifest, PageDocument, SiteMap
+from weft_tools import SPEC_VERSION
+from weft_tools.generation.builder import BUILD_MARKER, MANIFEST_PATH, sha256_bytes
+from weft_tools.schemas.representation import Manifest, PageDocument, SiteMap
 
 
 @dataclass

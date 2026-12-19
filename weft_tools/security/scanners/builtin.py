@@ -15,11 +15,11 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 from urllib.parse import parse_qsl, urlsplit
 
-from weft.security.findings import Confidence, Severity
+from weft_tools.security.findings import Confidence, Severity
 
 RULESET_VERSION = "0.1.0"
 

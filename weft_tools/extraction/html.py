@@ -12,15 +12,17 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Any, Callable
+from typing import Any, Literal
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
-from weft.discovery.urls import normalize_url
-from weft.schemas.representation import (
+from weft_tools.discovery.urls import normalize_url
+from weft_tools.extraction.attrs import attr_str
+from weft_tools.schemas.representation import (
     CodeBlock,
     ImageBlock,
     Link,
@@ -182,12 +184,14 @@ class _SectionBuilder:
             href = str(a.get("href", "")).strip()
             if not href or href.startswith(("javascript:", "data:", "#")):
                 continue
+            kind: Literal["internal", "external"]
             if href.startswith(("mailto:", "tel:")):
                 url, kind = href, "external"
             else:
-                url = normalize_url(href, base=self.base_url)
-                if not url:
+                normalized = normalize_url(href, base=self.base_url)
+                if not normalized:
                     continue
+                url = normalized
                 kind = "internal" if self.same_site(url) else "external"
             text = text_of(a) or clean_text(str(a.get("aria-label", "")))
             key = (url, text, self.current.id)
@@ -358,7 +362,7 @@ def _parse_datetime(value: str | None) -> datetime | None:
             dt = parsedate_to_datetime(value)
         except (TypeError, ValueError):
             return None
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 def extract_page(
@@ -436,8 +440,8 @@ def extract_page(
 
     targets = [t for t in (body.find(id=i) for i in target_ids) if t is not None and not t.find_parent("nav")]
 
-    root: Tag = body  # type: ignore[assignment]
-    mains = body.find_all("main") or body.find_all(attrs={"role": "main"})
+    root: Tag = body
+    mains = body.find_all("main") or body.find_all(role="main")
     articles = body.find_all("article")
     if len(mains) == 1:
         root = mains[0]
@@ -462,9 +466,9 @@ def extract_page(
                 continue
             if chrome.name == "header" and chrome.find("h1"):
                 continue
-            if any(t is chrome or chrome in t.parents or t in chrome.parents for t in targets):
-                if chrome.name not in ("nav", "aside"):
-                    continue
+            related = any(t is chrome or chrome in t.parents or t in chrome.parents for t in targets)
+            if related and chrome.name not in ("nav", "aside"):
+                continue
             chrome.decompose()
 
     builder = _SectionBuilder(url, same_site)
@@ -483,7 +487,8 @@ def extract_page(
             if target is not None:
                 heading = target if target.name in HEADINGS else target.find(HEADINGS)
             if heading is not None:
-                hid = heading.get("id") or (heading.find(id=True) or {}).get("id")
+                inner = heading.find(id=True)
+                hid = attr_str(heading, "id") or attr_str(inner, "id")
                 item.section_id = anchors.get(str(hid)) if hid else None
                 if item.section_id is None:
                     item.section_id = anchors.get("text:" + text_of(heading))

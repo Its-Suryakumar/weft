@@ -7,7 +7,7 @@ Output layout (resolved relative to the site origin when deployed)::
     .well-known/weft/pages/<page_id>.json      one document per page
 
 Raw source HTML and the build record are written to the *workspace*
-(``.weft/`` by default), never to the output directory, so they can be
+(``.weft-tools/`` by default), never to the output directory, so they can be
 scanned but are never published.
 """
 
@@ -18,17 +18,17 @@ import json
 import shutil
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from weft import SPEC_VERSION, __version__
-from weft.config import WeftConfig
-from weft.discovery.crawler import CrawlResult, FetchResult
-from weft.discovery.urls import CrawlScope, normalize_url, page_id_for, redact_url
-from weft.extraction.html import ExtractedPage, extract_page
-from weft.schemas.representation import (
+from weft_tools import SPEC_VERSION, __version__
+from weft_tools.config import WeftConfig
+from weft_tools.discovery.crawler import CrawlResult, FetchResult
+from weft_tools.discovery.urls import CrawlScope, normalize_url, page_id_for, redact_url
+from weft_tools.extraction.html import ExtractedPage, extract_page
+from weft_tools.schemas.representation import (
     Classification,
     Freshness,
     Generator,
@@ -45,7 +45,7 @@ from weft.schemas.representation import (
     SiteMapEntry,
     Source,
 )
-from weft.structure.hierarchy import build_hierarchy
+from weft_tools.structure.hierarchy import build_hierarchy
 
 MANIFEST_PATH = ".well-known/weft.json"
 DATA_DIR = ".well-known/weft"
@@ -167,7 +167,7 @@ class RepresentationBuilder:
     def __init__(self, config: WeftConfig, base_dir: Path | str = ".", now: datetime | None = None) -> None:
         self.config = config
         self.base_dir = Path(base_dir)
-        self.now = now or datetime.now(timezone.utc)
+        self.now = now or datetime.now(UTC)
         self.site_url = normalize_url(config.site.url) or config.site.url
         self.scope = CrawlScope.for_site(self.site_url)
 
@@ -225,7 +225,7 @@ class RepresentationBuilder:
         records.sort(key=lambda r: r[2])
         url_to_id: dict[str, str] = {}
         ids: list[str] = []
-        for fetched, ex, url, _ in records:
+        for fetched, _ex, url, _ in records:
             pid = page_id_for(url)
             base, n = pid, 2
             while pid in ids:
@@ -248,7 +248,7 @@ class RepresentationBuilder:
             site_description = None
             site_language = None
             navigation: list[NavItem] = []
-            for (fetched, ex, url, chash), pid in zip(records, ids):
+            for (fetched, ex, url, chash), pid in zip(records, ids, strict=True):
                 for link in ex.links:
                     if link.kind == "internal":
                         link.target_page_id = url_to_id.get(link.url)
@@ -281,9 +281,9 @@ class RepresentationBuilder:
                     ),
                 )
                 data = model_bytes(doc)
-                path = staged / PAGES_DIR / f"{pid}.json"
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
+                page_file = staged / PAGES_DIR / f"{pid}.json"
+                page_file.parent.mkdir(parents=True, exist_ok=True)
+                page_file.write_bytes(data)
                 entries.append(
                     SiteMapEntry(
                         id=pid,

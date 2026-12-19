@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING
 
 import httpx
 
-from weft.config import WeftConfig, CrawlConfig, SiteConfig, load_config
+from weft_tools.config import CrawlConfig, SiteConfig, WeftConfig, load_config
 
 if TYPE_CHECKING:
-    from weft.discovery.crawler import CrawlResult
-    from weft.generation.builder import BuildResult
-    from weft.publishing.publisher import PublishResult
-    from weft.security.engine import SecurityReport
-    from weft.validation.validator import ValidationReport
+    from weft_tools.discovery.crawler import CrawlResult
+    from weft_tools.generation.builder import BuildResult
+    from weft_tools.publishing.publisher import PublishResult
+    from weft_tools.security.engine import SecurityReport
+    from weft_tools.validation.validator import ValidationReport
 
 
 class Weft:
@@ -57,14 +57,14 @@ class Weft:
 
     def discover(self) -> CrawlResult:
         """Crawl the site (discovery + fetching) within the configured scope."""
-        from weft.discovery.crawler import Crawler
+        from weft_tools.discovery.crawler import Crawler
 
         self.crawl_result = Crawler(self.config.site.url, self.config.crawl, client=self._client).crawl()
         return self.crawl_result
 
     def generate(self) -> BuildResult:
         """Extract content and write the representation to the output directory."""
-        from weft.generation.builder import RepresentationBuilder
+        from weft_tools.generation.builder import RepresentationBuilder
 
         if self.crawl_result is None:
             self.discover()
@@ -77,16 +77,16 @@ class Weft:
         return self.generate()
 
     def validate(self) -> ValidationReport:
-        from weft.validation.validator import validate_output
+        from weft_tools.validation.validator import validate_output
 
         return validate_output(self.output_dir)
 
     def security_scan(self) -> SecurityReport:
-        from weft.security.engine import run_security_scan
+        from weft_tools.security.engine import run_security_scan
 
         return run_security_scan(self.config, self.base_dir)
 
     def publish(self, approved_by: str) -> PublishResult:
-        from weft.publishing.publisher import publish
+        from weft_tools.publishing.publisher import publish
 
         return publish(self.config, self.base_dir, approved_by=approved_by)

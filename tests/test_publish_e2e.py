@@ -12,9 +12,9 @@ from agent_client import WeftClient
 from sitekit import LocalServer, Site, site_handler
 from typer.testing import CliRunner
 
-from weft.cli.main import app
-from weft.publishing.publisher import ApprovalError, PublishBlocked, load_approved_files
-from weft.publishing.server import make_server
+from weft_tools.cli.main import app
+from weft_tools.publishing.publisher import ApprovalError, PublishBlocked, load_approved_files
+from weft_tools.publishing.server import make_server
 
 NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -32,7 +32,7 @@ def test_publish_blocked_on_leak_writes_nothing(build_site, tmp_path, secrets):
     with pytest.raises(PublishBlocked):
         aw.publish(approved_by="tester")
     assert not (tmp_path / "weft-public").exists()
-    assert not (tmp_path / ".weft/approval.json").exists()
+    assert not (tmp_path / ".weft-tools/approval.json").exists()
 
 
 def test_publish_requires_an_approver(build_site):
@@ -45,7 +45,7 @@ def test_publish_and_tamper_detection(build_site, tmp_path):
     aw, _ = build_site()
     result = aw.publish(approved_by="tester")
     assert ".well-known/weft.json" in result.files and len(result.files) == 9
-    approval = json.loads((tmp_path / ".weft/approval.json").read_text())
+    approval = json.loads((tmp_path / ".weft-tools/approval.json").read_text())
     assert approval["approved_by"] == "tester" and approval["gate"]["decision"] == "pass"
     files = load_approved_files(aw.config, tmp_path)
     assert set(files) == set(result.files)
@@ -75,7 +75,7 @@ def test_server_serves_only_approved_files(build_site, tmp_path):
         with pytest.raises(urllib.error.HTTPError) as not_modified:
             NO_PROXY.open(req)
         assert not_modified.value.code == 304
-        for path in ("/", "/.weft-build.json", "/.well-known/../.weft/approval.json", "/etc/passwd"):
+        for path in ("/", "/.weft-build.json", "/.well-known/../.weft-tools/approval.json", "/etc/passwd"):
             with pytest.raises(urllib.error.HTTPError) as err:
                 NO_PROXY.open(base + path)
             assert err.value.code == 404, path
@@ -88,7 +88,7 @@ def test_end_to_end_independent_agent(tmp_path):
     """Real HTTP site -> crawl -> build -> validate -> scan -> publish -> serve -> independent agent."""
     from conftest import make_config
 
-    from weft import Weft
+    from weft_tools import Weft
 
     site = Site()
     with LocalServer(site_handler(site)) as origin:

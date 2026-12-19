@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sitekit import FIXTURES
 
-from weft.extraction.html import extract_page
+from weft_tools.extraction.html import extract_page
 
 BASE = "http://portfolio.test"
 
@@ -44,7 +44,7 @@ def test_home_content_preserved_and_chrome_removed():
     highlights = h1.sections[0]
     assert highlights.id == "highlights" and highlights.anchor_url == BASE + "/#highlights"
     assert highlights.blocks[0].items[1] == "Maintainer of an open-source queue library"
-    assert any("Currently open to collaborations." == b.text for b in highlights.blocks if b.type == "paragraph")
+    assert any(b.text == "Currently open to collaborations." for b in highlights.blocks if b.type == "paragraph")
     all_text = str([s.model_dump() for s in ex.sections])
     assert "2026 Jane Doe" not in all_text, "footer is site chrome"
 

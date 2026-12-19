@@ -15,17 +15,18 @@ from __future__ import annotations
 import logging
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Callable
+from datetime import UTC, datetime
 
 import httpx
 from bs4 import BeautifulSoup
 from defusedxml import ElementTree as SafeET
 
-from weft.config import CrawlConfig
-from weft.discovery.robots import RobotsPolicy
-from weft.discovery.urls import CrawlScope, normalize_url, redact_url
+from weft_tools.config import CrawlConfig
+from weft_tools.discovery.robots import RobotsPolicy
+from weft_tools.discovery.urls import CrawlScope, normalize_url, redact_url
+from weft_tools.extraction.attrs import attr_str
 
 log = logging.getLogger(__name__)
 
@@ -165,7 +166,7 @@ class Crawler:
     def _get(self, url: str) -> FetchResult:
         """Single GET without following redirects, with a streamed size cap."""
         self._throttle()
-        fetched_at = datetime.now(timezone.utc)
+        fetched_at = datetime.now(UTC)
         try:
             with self.client.stream("GET", url, follow_redirects=False) as resp:
                 chunks: list[bytes] = []
@@ -270,8 +271,8 @@ class Crawler:
 def _robots_directives(soup: BeautifulSoup, headers: dict[str, str]) -> set[str]:
     values: list[str] = []
     for meta in soup.find_all("meta", attrs={"name": True}):
-        if meta.get("name", "").lower() in ("robots", "weft"):
-            values.append(meta.get("content", ""))
+        if attr_str(meta, "name").lower() in ("robots", "weft"):
+            values.append(attr_str(meta, "content"))
     header = headers.get("x-robots-tag")
     if header:
         values.append(header)
@@ -280,13 +281,13 @@ def _robots_directives(soup: BeautifulSoup, headers: dict[str, str]) -> set[str]
 
 def _extract_hrefs(soup: BeautifulSoup, base_url: str) -> list[str]:
     base_tag = soup.find("base", href=True)
-    base = normalize_url(base_tag["href"], base=base_url) if base_tag else None
+    base = normalize_url(attr_str(base_tag, "href"), base=base_url) if base_tag else None
     hrefs = []
     for a in soup.find_all("a", href=True):
         rel = {r.lower() for r in (a.get("rel") or [])}
         if "nofollow" in rel:
             continue
-        href = a["href"]
+        href = attr_str(a, "href")
         if href.startswith(("mailto:", "tel:", "javascript:", "data:")):
             continue
         hrefs.append(normalize_url(href, base=base or base_url) or "")

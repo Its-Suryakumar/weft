@@ -2,7 +2,7 @@
 
 These Pydantic models are the single source of truth for the published format.
 JSON Schemas under ``specification/schemas`` are generated from them
-(``weft schema``) and a test asserts they stay in sync.
+(``weft-tools schema``) and a test asserts they stay in sync.
 
 Every model forbids unknown fields so that unexpected data cannot silently
 enter the public representation (BUILD.md 8.3).
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -84,7 +84,7 @@ class ImageBlock(StrictModel):
 
 
 ContentBlock = Annotated[
-    Union[ParagraphBlock, ListBlock, TableBlock, CodeBlock, QuoteBlock, ImageBlock],
+    ParagraphBlock | ListBlock | TableBlock | CodeBlock | QuoteBlock | ImageBlock,
     Field(discriminator="type"),
 ]
 
