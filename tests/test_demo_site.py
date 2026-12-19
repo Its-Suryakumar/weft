@@ -82,6 +82,6 @@ def test_demo_leak_variant_blocks_publishing(tmp_path):
     report = weft.security_scan()
     assert report.blocked
     assert {f.rule_id for f in report.findings if f.severity.value == "critical"} == {"connection-string"}
-    secret = "Tr4ck-Refunds-91"
+    secret = "Tr4ck-Refunds-91"  # gitleaks:allow (fictional password from the demo leak page)
     for path in (tmp_path / "work/.weft-tools/reports").iterdir():
         assert secret not in path.read_text(), f"secret leaked into {path.name}"

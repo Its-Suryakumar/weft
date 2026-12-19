@@ -26,7 +26,7 @@ import re
 import sys
 import urllib.request
 from dataclasses import dataclass
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 WELL_KNOWN = "/.well-known/weft.json"
 _WORD = re.compile(r"[a-z0-9]+")
@@ -72,6 +72,14 @@ class Answer:
     bytes_downloaded: int
 
 
+MAX_DOCUMENT_BYTES = 10_000_000
+
+
+def _origin(url: str) -> tuple[str, str, int | None]:
+    parts = urlsplit(url)
+    return parts.scheme.lower(), (parts.hostname or "").lower(), parts.port
+
+
 class WeftClient:
     def __init__(self, base_url: str, opener: urllib.request.OpenerDirector | None = None) -> None:
         self.base_url = base_url.rstrip("/")
@@ -81,9 +89,16 @@ class WeftClient:
         self.bytes_downloaded = 0
 
     def _get(self, url: str) -> bytes:
-        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "weft-example-agent/0.1"})
+        # A published index is untrusted input: follow only http(s) links on the
+        # manifest's own origin (no file://, no other hosts) and cap the size.
+        if _origin(url) != _origin(self.base_url) or urlsplit(url).scheme not in ("http", "https"):
+            raise ValueError(f"refusing to follow a link outside {_origin(self.base_url)}: {url}")
+        headers = {"Accept": "application/json", "User-Agent": "weft-example-agent/0.1"}
+        req = urllib.request.Request(url, headers=headers)  # noqa: S310 - scheme and origin checked above
         with self.opener.open(req, timeout=10) as resp:
-            data = resp.read()
+            data = resp.read(MAX_DOCUMENT_BYTES + 1)
+        if len(data) > MAX_DOCUMENT_BYTES:
+            raise ValueError(f"document larger than {MAX_DOCUMENT_BYTES} bytes: {url}")
         self.requests_made += 1
         self.bytes_downloaded += len(data)
         return data

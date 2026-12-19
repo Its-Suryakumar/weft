@@ -47,6 +47,7 @@ from weft_tools.schemas.representation import (
     Source,
 )
 from weft_tools.structure.hierarchy import build_hierarchy
+from weft_tools.workspace import private_dir, write_private
 
 MANIFEST_PATH = ".well-known/weft.json"
 DATA_DIR = ".well-known/weft"
@@ -193,7 +194,8 @@ class RepresentationBuilder:
         source_dir = self.workspace / "source"
         if source_dir.exists():
             shutil.rmtree(source_dir)
-        source_dir.mkdir(parents=True)
+        private_dir(self.workspace)
+        private_dir(source_dir)
 
         # ---- extract, classify, de-duplicate
         records: list[tuple[FetchResult, ExtractedPage, str, str]] = []  # fetch, extracted, url, content hash
@@ -204,7 +206,7 @@ class RepresentationBuilder:
         claimed: set[str] = set()
         for fetched in crawl.pages:
             source_sha = sha256_bytes(fetched.body)
-            (source_dir / f"{source_sha}.html").write_bytes(fetched.body)
+            write_private(source_dir / f"{source_sha}.html", fetched.body)
             src_record: dict[str, Any] = {
                 "url": redact_url(fetched.final_url),
                 "source_file": f"source/{source_sha}.html",
@@ -387,6 +389,7 @@ class RepresentationBuilder:
             "site_url": self.site_url,
             "output_dir": str(self.config.output.directory),
             "robots_status": crawl.robots_status,
+            "crawl_delay_capped": crawl.crawl_delay_capped,
             "sitemaps": crawl.sitemaps,
             "pages": result.page_count,
             "sources": source_records,
@@ -396,5 +399,5 @@ class RepresentationBuilder:
             "duplicates": result.duplicates,
             "warnings": result.warnings,
         }
-        (self.workspace / "build.json").write_bytes(dump_json(build_record))
+        write_private(self.workspace / "build.json", dump_json(build_record))
         return result

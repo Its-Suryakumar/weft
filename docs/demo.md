@@ -21,8 +21,8 @@ Without `--with-leak` it skips steps 6b and 6c.
 
 | Step | Command | What to look for |
 |---|---|---|
-| 1. Initialise | `weft-tools init --url http://127.0.0.1:8000/ --name "Brightpath Bikes (demo)"` | `wrote weft.yaml` |
-| 2. Configure | `cat weft.yaml` | Target URL, crawl limits, `block_on: critical` |
+| 1. Initialise | `weft-tools init --url http://127.0.0.1:8000/ --name "Brightpath Bikes (demo)"` | `wrote weft.yaml`, and the workspace is added to `.gitignore` |
+| 2. Configure | `cat weft.yaml` | Target URL, crawl limits, `block_on: high` |
 | 3–4. Discover, crawl, extract, generate | `weft-tools build` | `fetched 6 page(s)`, `generated 6 page document(s) in weft-output` |
 | 5. Validate | `weft-tools validate` | `valid: 8 file(s) checked, 0 error(s)` |
 | 6. Security scan | `weft-tools security scan` | `info=6` (public contact addresses), `GATE: PASS (this is not proof that the site is secure)` |
@@ -47,6 +47,7 @@ Demo workspace: /tmp/weft-demo.XXXXXX  (target site: http://127.0.0.1:8000/, a f
 ## 1. Initialise a WEFT project
 $ weft-tools init --url http://127.0.0.1:8000/ --name "Brightpath Bikes (demo)"
 wrote weft.yaml
+added .weft-tools/, weft-output/ to .gitignore (raw pages, reports and unapproved output can contain secrets)
 
 ## 2. Configure the target website
 $ cat weft.yaml
@@ -65,7 +66,7 @@ output:
   directory: weft-output
   public_directory: weft-public
 security:
-  block_on: critical
+  block_on: high
   accepted_risks: []
 
 ## 3-4. Discover, crawl, extract and generate
@@ -116,13 +117,13 @@ generated 6 page document(s) in weft-output
 next: weft-tools validate && weft-tools security scan
 $ weft-tools security scan
 findings: critical=2, high=0, medium=0, low=0, info=8 (accepted=0)
-  [critical] (generated) connection-string: post…[80 chars] @ .well-known/weft/pages/support/returns.json (fp eba65157659fccdc72d4ba1c)
-  [critical] (source, in representation) connection-string: post…[80 chars] @ http://127.0.0.1:8000/support/returns/ (fp ad0bbb6237e87860898b9e94)
+  [critical] (generated) connection-string: post…[80 chars] @ .well-known/weft/pages/support/returns.json (fp b47771fc2b1dfed8c6978bbe)
+  [critical] (source, in representation) connection-string: post…[80 chars] @ http://127.0.0.1:8000/support/returns/ (fp 3078b19a042d96c53fd76280)
 not executed: source-code-repository, authenticated-areas, javascript-rendered-content, external-scanners, ai-assisted-analysis, agent-attack-simulation, dynamic-testing, published-interfaces
 reports: .weft-tools/reports
-GATE: BLOCK - 1 unaccepted finding(s) at or above 'critical' severity in the generated representation
+GATE: BLOCK - 1 unaccepted finding(s) at or above 'high' severity in the generated representation
 $ weft-tools publish --approved-by "Demo Maintainer"
-publish blocked: 1 unaccepted finding(s) at or above 'critical' severity in the generated representation
+publish blocked: 1 unaccepted finding(s) at or above 'high' severity in the generated representation
 
 ## 6c. Remove the leak and rebuild
 $ weft-tools build
@@ -194,7 +195,7 @@ two seconds. Cut or speed up the waits in editing.
 | 8–15 s | Steps 1–2: `init` and `weft.yaml` | "Point WEFT at a site you own." |
 | 15–28 s | Steps 3–5: `build` and `validate` | "It crawls politely, keeps the original text and structure, and validates every file." |
 | 28–36 s | `ls -R weft-output/.well-known`, then `pages/support/warranty.json` in an editor | "One JSON file per page: sections, typed blocks, source URL, hashes." |
-| 36–55 s | Steps 6–6b: scan passes, then the pasted database URL is blocked | "Before anything is published, it scans for leaked secrets. A critical leak blocks publishing." |
+| 36–55 s | Steps 6–6b: scan passes, then the pasted database URL is blocked | "Before anything is published, it scans for leaked secrets. A critical or high-severity leak blocks publishing." |
 | 55–62 s | Step 6c–7: fixed, gate passes, `publish` | "Fix it, and only the approved snapshot is published." |
 | 62–80 s | Step 8: two agent questions and answers | "An agent that knows only the URL finds the right section and cites its source." |
 | 80–90 s | The pipeline diagram (`docs/assets/pipeline.svg`) | "Deterministic, no LLM in the pipeline. Pre-alpha: HTTP only, no JavaScript rendering yet." |

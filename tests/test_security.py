@@ -93,7 +93,7 @@ def test_block_on_source_findings_option(build_site, secrets):
     aw, _ = build_site(_leaky_site(f"<!-- {secrets.github_token} -->"), security={"block_on_source_findings": True})
     report = aw.security_scan()
     assert report.blocked
-    assert report.gate.reasons == ["1 unaccepted finding(s) at or above 'critical' severity"]
+    assert report.gate.reasons == ["1 unaccepted finding(s) at or above 'high' severity"]
 
 
 def test_gate_reason_says_which_findings_count(build_site, secrets):
@@ -102,14 +102,17 @@ def test_gate_reason_says_which_findings_count(build_site, secrets):
     aw, _ = build_site(_leaky_site(f"<p>Deploy key: {secrets.aws_key_id}</p>"))
     report = aw.security_scan()
     (reason,) = report.gate.reasons
-    assert reason.endswith("unaccepted finding(s) at or above 'critical' severity in the generated representation")
+    assert reason.endswith("unaccepted finding(s) at or above 'high' severity in the generated representation")
 
 
-def test_stricter_threshold_blocks_high(build_site, secrets):
+def test_default_threshold_blocks_high_and_is_configurable(build_site, secrets):
+    # A JWT is a high-severity finding: blocked by the default (high), allowed
+    # through only when the developer lowers the gate to critical-only.
     aw, _ = build_site(_leaky_site(f"<p>{secrets.jwt}</p>"))
-    assert not aw.security_scan().blocked
-    aw.config = WeftConfig.model_validate({**aw.config.model_dump(), "security": {"block_on": "high"}})
+    assert aw.config.security.block_on == "high"
     assert aw.security_scan().blocked
+    aw.config = WeftConfig.model_validate({**aw.config.model_dump(), "security": {"block_on": "critical"}})
+    assert not aw.security_scan().blocked
 
 
 def test_accepted_risk_requires_justification_and_can_expire(build_site, secrets):

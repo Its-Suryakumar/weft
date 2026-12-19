@@ -68,7 +68,8 @@ class Weft:
 
         if self.crawl_result is None:
             self.discover()
-        assert self.crawl_result is not None
+        if self.crawl_result is None:
+            raise RuntimeError("discovery produced no crawl result")
         self.build_result = RepresentationBuilder(self.config, self.base_dir).build(self.crawl_result)
         return self.build_result
 

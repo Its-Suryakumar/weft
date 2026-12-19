@@ -18,7 +18,7 @@ stated otherwise.
 | 9 | Separate security report | ✅ | JSON + SARIF in `.weft-tools/reports/`. **HTML report not implemented.** |
 | 10 | Publish approved resources over HTTP | ✅ | Approved snapshot + `weft-tools serve`. |
 | 11 | Independent agent discovers and consumes | ✅ (deterministic agent) | `examples/agent_client.py`, stdlib only, real sockets. **No LLM-based agent tested yet.** |
-| 12 | Reproducible through automated tests | ✅ | 157 tests on Python 3.11–3.13; ruff and mypy clean; CI also installs the built wheel and runs the suite against it. |
+| 12 | Reproducible through automated tests | ✅ | 173 tests on Python 3.11–3.13; ruff (including security rules and formatting) and mypy clean; CI also installs the built wheel and runs the suite against it. |
 | — | Works on an actual website | ✅ (one live site) | The author's single-page Next.js portfolio, crawled with permission: 99.5% of visible text captured, gate passed, agent answered 5/6 questions from the right section. The run report is not published because it contains the owner's personal content. |
 | — | Works on multi-page sites | ✅ (local builds of real generators) | MkDocs (38 pages), Sphinx, Pelican (48 pages): 100% of headings, ≥99.7% of content characters, 100% of internal links. See [the multi-site run](test-runs/2026-12-19-multisite/README.md). These were static builds served locally; no third-party live site has been crawled. |
 
@@ -81,6 +81,37 @@ stated otherwise.
     internal links 48.6% → 100%;
   - portfolio: headings 77.8% → 100%;
   - JS-only shell: correctly warned.
+
+## Security fixes (December 2026 scan)
+
+A strict scan of the repository (secrets across the full git history,
+static analysis, dependency audit, workflow audit, manual review and an
+end-to-end leak probe) found no real credentials. It found these defects in
+WEFT itself, all fixed and covered by `tests/test_hardening.py`:
+
+- **Secrets in report evidence.** Infrastructure findings (`internal-hostname`,
+  `sensitive-path`) quoted whole URLs, including `user:password@` and query
+  tokens, in the JSON and SARIF reports and on the console. Evidence for every
+  non-secret finding is now masked.
+- **Reversible hashes in reports.** `value_sha256` (a plain SHA-256 of each
+  value) let low-entropy values such as social security numbers be recovered.
+  Reports now carry a per-scan keyed `value_id`, and fingerprints use only
+  16 bits of the value's hash (report format 0.2, fingerprint v2: accepted
+  risks recorded before this change must be re-accepted).
+- **Workspace permissions.** `.weft-tools/` is now 0700 with 0600 files, and
+  `weft-tools init` adds it and `weft-output/` to `.gitignore`
+  (`--no-gitignore` to skip).
+- **Approval record paths.** `serve` rejects paths that leave the public
+  directory or pass through a symlink.
+- **Crawl-delay.** Capped at 60 seconds, with a note in the build output.
+- **Example agent.** Follows only http(s) links on the manifest's origin and
+  caps document size.
+- **Preview server.** 10-second socket timeout per request.
+- **Default gate.** `security.block_on` now defaults to `high`, so leaked JWTs,
+  Google API keys, card and social security numbers also block publishing.
+- **CI.** Actions pinned to commit SHAs, checkout credentials not persisted,
+  concurrency limits, Dependabot for actions and pip, `ruff format --check`
+  and ruff's security rules (`S`) enforced.
 
 ## Changes in Phase 2 (extraction quality)
 

@@ -1,7 +1,7 @@
 # What we have built so far
 
 Status as of 19 December 2026: **version 0.1.0.dev0, pre-alpha.** BUILD.md
-Milestones 1 to 5 work end to end and are covered by 157 automated tests on
+Milestones 1 to 5 work end to end and are covered by 173 automated tests on
 Python 3.11–3.13. WEFT has been validated on one live site (the author's
 portfolio, with permission) and on local builds of MkDocs, Sphinx and Pelican
 sites ([multi-site validation](test-runs/2026-12-19-multisite/README.md)).

@@ -18,11 +18,12 @@ import shutil
 import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from weft_tools.config import LEGACY_WORKSPACE, WeftConfig
 from weft_tools.generation.builder import BUILD_MARKER, _safe_replace_dir, dump_json
 from weft_tools.security.engine import SecurityReport, representation_digest, run_security_scan
+from weft_tools.workspace import write_private
 
 APPROVAL_FILE = "approval.json"
 
@@ -92,9 +93,28 @@ def publish(config: WeftConfig, base_dir: str | Path = ".", *, approved_by: str)
         "summary": report.summary,
     }
     approval_path = workspace / APPROVAL_FILE
-    approval_path.parent.mkdir(parents=True, exist_ok=True)
-    approval_path.write_bytes(dump_json(approval))
+    write_private(approval_path, dump_json(approval))
     return PublishResult(public_dir=public_dir, approval_path=approval_path, files=files, report=report)
+
+
+def _approved_path(public_dir: Path, root: Path, rel: str) -> Path:
+    """Resolve an approval-record path, refusing anything outside the public directory.
+
+    The approval record is trusted only as far as its paths stay inside
+    ``public_dir``: absolute paths, ``..`` segments and symlinks anywhere on the
+    way (not only the final file) are rejected.
+    """
+    parts = PurePosixPath(rel).parts
+    if not rel or rel.startswith(("/", "\\")) or "\\" in rel or ".." in parts or ":" in rel:
+        raise ApprovalError(f"approval record lists a path outside the public directory: {rel!r}")
+    path = public_dir
+    for part in parts:
+        path = path / part
+        if path.is_symlink():
+            raise ApprovalError(f"approved file missing or not a regular file: {rel}")
+    if not path.resolve().is_relative_to(root):
+        raise ApprovalError(f"approval record lists a path outside the public directory: {rel!r}")
+    return path
 
 
 def load_approved_files(config: WeftConfig, base_dir: str | Path = ".") -> dict[str, bytes]:
@@ -114,9 +134,10 @@ def load_approved_files(config: WeftConfig, base_dir: str | Path = ".") -> dict[
     approval = json.loads(approval_path.read_text(encoding="utf-8"))
     expected: dict[str, str] = approval["files"]
     files: dict[str, bytes] = {}
+    root = public_dir.resolve()
     for rel, digest in expected.items():
-        path = public_dir / rel
-        if path.is_symlink() or not path.is_file():
+        path = _approved_path(public_dir, root, rel)
+        if not path.is_file():
             raise ApprovalError(f"approved file missing or not a regular file: {rel}")
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:

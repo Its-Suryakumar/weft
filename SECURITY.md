@@ -14,15 +14,23 @@ repository. Do not open a public issue for security problems.
   validation and the security scan itself and does not trust an earlier report.
   It refuses to write the public snapshot if the gate blocks. The approval is
   bound to a digest of the exact files that were scanned.
-- **Confirmed critical leaks block by default.** A generated-stage finding at
-  or above `security.block_on` (default `critical`) blocks publishing unless
+- **Confirmed critical and high-severity leaks block by default.** A generated-stage finding at
+  or above `security.block_on` (default `high`) blocks publishing unless
   the developer records an accepted risk with a fingerprint, a justification
   of at least 10 characters, an approver, and optionally an expiry date.
 - **Reports never enter the representation.** Reports go to the workspace
   (`.weft-tools/reports/`). Writing them inside the output or public directory
   is refused, and the validator rejects any unexpected file in the output.
-- **Secrets are not repeated in reports.** Findings hold a redacted preview
-  (for example `AKIA…[20 chars]`) and a SHA-256 of the value, never the value itself.
+- **Secrets are not repeated in reports or on the console.** Findings hold a
+  redacted preview (for example `AKIA…[20 chars]`), never the value itself.
+  Evidence for other findings (such as an internal URL) has credentials in
+  URLs, query values and any embedded secret masked. Reports carry no
+  reversible hash: `value_id` is keyed with a random key that exists for one
+  scan only, and the fingerprint uses only 16 bits of the value's hash, too
+  few to recover even a 9-digit number.
+- **The workspace is private.** `.weft-tools/` (raw pages, reports, approval
+  record) is created readable by the current user only (0700/0600), and
+  `weft-tools init` adds it and `weft-output/` to `.gitignore`.
 - **Only approved bytes are served.** `weft-tools serve` checks every file
   against the approval record and serves an exact-path allowlist. Modified,
   missing or extra files stop it from starting.

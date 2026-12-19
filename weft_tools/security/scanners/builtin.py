@@ -79,8 +79,9 @@ def _valid_ipv4(value: str) -> bool:
     return all(0 <= int(p) <= 255 for p in value.split("."))
 
 
-_SECRET_IMPACT = "Anyone, including AI agents and crawlers, can read and reuse this credential."
-_SECRET_FIX = "Remove the value from the website, revoke and rotate the credential, then rebuild."
+# Explanatory text, not credentials (the S105 rule matches on the names).
+_SECRET_IMPACT = "Anyone, including AI agents and crawlers, can read and reuse this credential."  # noqa: S105
+_SECRET_FIX = "Remove the value from the website, revoke and rotate the credential, then rebuild."  # noqa: S105
 
 RULES: list[Rule] = [
     # ------------------------------------------------------------------ secrets
@@ -466,7 +467,8 @@ def scan_text(text: str) -> list[Match]:
     """Run every built-in detector over ``text``."""
     found: list[Match] = []
     for rule in RULES:
-        assert rule.pattern is not None
+        if rule.pattern is None:  # only rules with a text pattern apply here
+            continue
         for m in rule.pattern.finditer(text):
             value = m.group(rule.group)
             if rule.check and not rule.check(value):

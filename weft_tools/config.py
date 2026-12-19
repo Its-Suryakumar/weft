@@ -105,7 +105,7 @@ class AcceptedRisk(_Strict):
 
 
 class SecurityConfig(_Strict):
-    block_on: str = Field(default="critical", description="Lowest severity that blocks publishing.")
+    block_on: str = Field(default="high", description="Lowest severity that blocks publishing.")
     block_on_source_findings: bool = Field(
         default=False,
         description="Also block on findings only present in the raw website, not the representation.",
@@ -168,7 +168,7 @@ def render_default_config(url: str, name: str | None = None) -> str:
         "crawl": {"max_pages": 200, "requests_per_second": 2.0, "include": [], "exclude": []},
         "classification": [],
         "output": {"directory": "weft-output", "public_directory": "weft-public"},
-        "security": {"block_on": "critical", "accepted_risks": []},
+        "security": {"block_on": "high", "accepted_risks": []},
     }
     header = "# WEFT configuration. Never put credentials in this file.\n# Only crawl sites you own or are authorised to process.\n"
     return header + yaml.safe_dump(cfg, sort_keys=False)

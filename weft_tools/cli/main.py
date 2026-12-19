@@ -11,7 +11,8 @@ from pathlib import Path
 import typer
 
 from weft_tools import SPEC_VERSION, __version__
-from weft_tools.config import DEFAULT_CONFIG_FILE, WeftConfig, load_config, render_default_config
+from weft_tools.config import DEFAULT_CONFIG_FILE, OutputConfig, WeftConfig, load_config, render_default_config
+from weft_tools.workspace import ensure_gitignored
 
 app = typer.Typer(
     name="weft-tools",
@@ -49,6 +50,7 @@ def init(
     name: str | None = typer.Option(None, help="Site name."),
     config: str = ConfigOpt,
     force: bool = typer.Option(False, help="Overwrite an existing configuration file."),
+    gitignore: bool = typer.Option(True, help="Add the workspace and unapproved output directories to .gitignore next to weft.yaml."),
 ) -> None:
     """Create weft.yaml."""
     path = Path(config)
@@ -63,6 +65,14 @@ def init(
         raise typer.Exit(2) from exc
     path.write_text(text, encoding="utf-8")
     typer.echo(f"wrote {path}")
+    defaults = OutputConfig()
+    private = [f"{defaults.workspace}/", f"{defaults.directory}/"]
+    if gitignore:
+        added = ensure_gitignored(path.resolve().parent, private)
+        if added:
+            typer.echo(f"added {', '.join(added)} to .gitignore (raw pages, reports and unapproved output can contain secrets)")
+    else:
+        typer.echo(f"reminder: never commit {' or '.join(private)}: they can contain secrets")
 
 
 def _shown(path: Path | str) -> str:
@@ -84,6 +94,10 @@ def build(config: str = ConfigOpt) -> None:
     typer.echo(f"crawling {cfg.site.url} (max {cfg.crawl.max_pages} pages, {cfg.crawl.requests_per_second} req/s)")
     crawl = aw.discover()
     typer.echo(f"robots.txt: {crawl.robots_status}; fetched {len(crawl.pages)} page(s); skipped {len(crawl.skipped)}")
+    if crawl.crawl_delay_capped:
+        from weft_tools.discovery.crawler import MAX_CRAWL_DELAY
+
+        typer.echo(f"note: robots.txt asked for Crawl-delay {crawl.crawl_delay_capped:g}s; capped at {MAX_CRAWL_DELAY:g}s")
     if crawl.robots_status == "unreachable":
         typer.echo("warning: robots.txt was unreachable, so the site is treated as disallowed (RFC 9309)", err=True)
     result = aw.generate()

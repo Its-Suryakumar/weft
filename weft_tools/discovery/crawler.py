@@ -34,6 +34,8 @@ log = logging.getLogger(__name__)
 
 HTML_TYPES = ("text/html", "application/xhtml+xml")
 _MAX_SITEMAPS = 50
+#: Upper bound for robots.txt ``Crawl-delay`` (seconds); a larger value would stall the crawl.
+MAX_CRAWL_DELAY = 60.0
 
 
 @dataclass
@@ -99,6 +101,8 @@ class CrawlResult:
     noindex: list[str] = field(default_factory=list)
     #: ``<lastmod>`` values from the sitemap, by normalised URL (unvalidated strings).
     sitemap_lastmod: dict[str, str] = field(default_factory=dict)
+    #: robots.txt Crawl-delay that was capped at MAX_CRAWL_DELAY, if any.
+    crawl_delay_capped: float | None = None
 
 
 class Crawler:
@@ -122,6 +126,9 @@ class Crawler:
         self._last_request: float | None = None
         self._min_interval = 1.0 / config.requests_per_second
         self.robots: RobotsPolicy = RobotsPolicy.ignored(config.user_agent)
+        self._crawl_delay = 0.0
+        #: The Crawl-delay robots.txt asked for, when it exceeded :data:`MAX_CRAWL_DELAY`.
+        self.crawl_delay_capped: float | None = None
 
     # ------------------------------------------------------------------ public
 
@@ -130,6 +137,7 @@ class Crawler:
         try:
             self._load_robots()
             result.robots_status = self.robots.status
+            result.crawl_delay_capped = self.crawl_delay_capped
             if self.robots.status == "unreachable":
                 log.warning("robots.txt unreachable; RFC 9309 requires treating the site as disallowed")
 
@@ -181,7 +189,7 @@ class Crawler:
     # ------------------------------------------------------------------ internals
 
     def _throttle(self) -> None:
-        delay = max(self._min_interval, self.robots.crawl_delay() or 0.0)
+        delay = max(self._min_interval, self._crawl_delay)
         if self._last_request is not None:
             wait = delay - (time.monotonic() - self._last_request)
             if wait > 0:
@@ -265,6 +273,11 @@ class Crawler:
             hops += 1
         status = None if resp.error and resp.error.startswith("network_error") else resp.status
         self.robots = RobotsPolicy.from_response(self.config.user_agent, status, resp.text() if resp.body else "")
+        requested = self.robots.crawl_delay() or 0.0
+        if requested > MAX_CRAWL_DELAY:
+            log.warning("robots.txt Crawl-delay %.0fs capped at %.0fs", requested, MAX_CRAWL_DELAY)
+            self.crawl_delay_capped = requested
+        self._crawl_delay = min(requested, MAX_CRAWL_DELAY)
 
     def _sitemap_urls(self, result: CrawlResult) -> list[str]:
         candidates = list(self.robots.sitemaps) or [normalize_url("/sitemap.xml", base=self.start_url) or ""]

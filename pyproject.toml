@@ -72,9 +72,13 @@ line-length = 140
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
 # UP042: switching (str, Enum) to StrEnum changes str() output of public enums.
 ignore = ["UP042", "SIM108", "SIM110"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert, synthetic credentials and local test servers by design.
+"tests/**" = ["S101", "S105", "S106", "S310"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["weft_tools"]

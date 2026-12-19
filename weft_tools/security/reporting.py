@@ -16,6 +16,7 @@ from weft_tools.config import WeftConfig
 from weft_tools.security.engine import SecurityReport
 from weft_tools.security.findings import Severity, Stage
 from weft_tools.security.scanners.builtin import all_rules
+from weft_tools.workspace import private_dir, write_private
 
 _SARIF_LEVEL = {
     Severity.CRITICAL: "error",
@@ -80,7 +81,7 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
             "level": _SARIF_LEVEL[f.severity],
             "message": {"text": message},
             "locations": [{"physicalLocation": physical}],
-            "partialFingerprints": {"weftFingerprint/v1": f.fingerprint},
+            "partialFingerprints": {"weftFingerprint/v2": f.fingerprint},
             "properties": {"severity": f.severity.value, "confidence": f.confidence.value, "stage": f.stage.value},
         }
         if f.accepted:
@@ -107,9 +108,10 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
 
 def write_reports(report: SecurityReport, config: WeftConfig, base_dir: Path) -> dict[str, Path]:
     out = report_dir(config, base_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    private_dir(out.parent)
+    private_dir(out)
     json_path = out / "security-report.json"
     sarif_path = out / "security-report.sarif"
-    json_path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    sarif_path.write_text(json.dumps(to_sarif(report), indent=2) + "\n", encoding="utf-8")
+    write_private(json_path, report.model_dump_json(indent=2) + "\n")
+    write_private(sarif_path, json.dumps(to_sarif(report), indent=2) + "\n")
     return {"json": json_path, "sarif": sarif_path}

@@ -191,10 +191,13 @@ amplify this".
 Values that look like documented examples (containing "example", such as
 `AKIAIOSFODNN7EXAMPLE`) are downgraded to info. This avoids noise from
 documentation, but a real credential containing the word is downgraded too. Every finding stores only a **redacted preview** (`h***@brightpath.example`,
-`AKIA…[20 chars]`) and a hash of the value.
+`AKIA…[20 chars]`). Evidence for non-secret findings, such as an internal URL,
+has credentials in URLs and query values masked. Reports hold no reversible
+hash of a value: `value_id` is keyed per scan, and the fingerprint uses only
+16 bits of the value's hash.
 
 **The gate** blocks when a *generated*-stage finding is at or above
-`security.block_on` (default `critical`) and has not been accepted, or when
+`security.block_on` (default `high`) and has not been accepted, or when
 validation failed. Accepting a risk requires its fingerprint, a written
 justification and an approver, and can carry an expiry date. Reports
 (`.weft-tools/reports/security-report.json` and `.sarif`) can never be written into
@@ -273,7 +276,7 @@ output:
 extraction:
   exclude_selectors: []               # CSS selectors to drop, e.g. [".decorative-number"]
 security:
-  block_on: critical                   # critical | high | medium | low | info
+  block_on: high                       # critical | high | medium | low | info
   block_on_source_findings: false
   accepted_risks:
     - fingerprint: "<from the report>"

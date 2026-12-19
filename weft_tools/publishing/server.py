@@ -27,6 +27,7 @@ def make_handler(files: dict[str, bytes]) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "WEFT"
         sys_version = ""
+        timeout = 10  # seconds per socket operation; a stalled client cannot hold a thread forever
 
         def _send(self, include_body: bool) -> None:
             path = urlsplit(self.path).path

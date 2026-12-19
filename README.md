@@ -54,7 +54,7 @@ WEFT runs once, on the publisher's side:
 3. **Generates** versioned JSON under `/.well-known/`. Every page carries its source URL, fetch time and content hashes, and a SHA-256 chain links the manifest to every page.
 4. **Validates** every file against JSON Schemas, digests and references.
 5. **Scans** the raw HTML and the generated files for secrets, personal data, internal infrastructure and prompt-injection phrasing.
-6. **Blocks publishing** if a critical leak reaches the generated files. Otherwise it writes an approved snapshot for you to deploy.
+6. **Blocks publishing** if a critical or high-severity leak reaches the generated files. Otherwise it writes an approved snapshot for you to deploy.
 
 An agent then needs only your domain. It reads `/.well-known/weft.json`,
 picks a page from the site map and gets the exact section, with a link back
@@ -306,7 +306,7 @@ extraction:
 classification:                   # non-public pages are never emitted
   - { pattern: "/internal/*", level: confidential }
 security:
-  block_on: critical              # critical | high | medium | low | info
+  block_on: high                  # critical | high | medium | low | info
   block_on_source_findings: false
   accepted_risks:
     - fingerprint: 3f2a9c...      # from the report

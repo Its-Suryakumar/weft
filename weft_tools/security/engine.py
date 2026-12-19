@@ -10,7 +10,7 @@ Plus independent checks: schema/integrity validation, and that no page whose
 path is classified as non-public appears in the representation.
 
 The gate blocks on unaccepted *generated*-stage findings at or above
-``security.block_on`` (default ``critical``). Source-only findings are
+``security.block_on`` (default ``high``). Source-only findings are
 reported but do not block unless ``block_on_source_findings`` is set, because
 they describe the existing website rather than what WEFT would publish.
 """
@@ -39,14 +39,16 @@ from weft_tools.security.findings import (
     Location,
     Severity,
     Stage,
+    ValueIds,
     fingerprint,
+    mask_urls,
     redact,
     value_hash,
 )
 from weft_tools.security.scanners.builtin import RULESET_VERSION, Match, all_rules, scan_text
 from weft_tools.validation.validator import validate_output
 
-REPORT_VERSION = "0.1"
+REPORT_VERSION = "0.2"  # 0.2: value_sha256 replaced by per-report value_id; fingerprint v2
 MAX_SCAN_BYTES = 10_000_000
 
 NOT_EXECUTED_ALWAYS = [
@@ -137,9 +139,10 @@ def _line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
-def _finding(match: Match, stage: Stage, location: Location, where: str) -> Finding:
-    vh = value_hash(match.value)
+def _finding(match: Match, stage: Stage, location: Location, where: str, ids: ValueIds) -> Finding:
     rule = match.rule
+    if location.url:
+        location.url = mask_urls(location.url)
     return Finding(
         rule_id=rule.id,
         category=rule.category,
@@ -148,13 +151,26 @@ def _finding(match: Match, stage: Stage, location: Location, where: str) -> Find
         confidence=rule.confidence,
         stage=stage,
         location=location,
-        evidence=redact(match.value) if rule.category in ("secret", "pii") else _short(match.value),
-        value_sha256=vh,
+        evidence=redact(match.value) if rule.category in ("secret", "pii") else safe_evidence(match.value),
+        value_id=ids(match.value),
         impact=rule.impact,
         remediation=rule.remediation,
-        fingerprint=fingerprint(rule.id, stage, where, vh),
+        fingerprint=fingerprint(rule.id, stage, where, value_hash(match.value)),
         notes=list(match.notes),
     )
+
+
+def safe_evidence(value: str) -> str:
+    """Evidence for non-secret findings (for example a URL): secrets inside it are masked.
+
+    Infrastructure rules match whole URLs, which can carry ``user:password@`` or
+    a token in the query string; neither may reach a report or the console.
+    """
+    text = value
+    for m in scan_text(value):
+        if m.rule.category in ("secret", "pii") and m.value:
+            text = text.replace(m.value, redact(m.value))
+    return _short(mask_urls(text))
 
 
 def _short(value: str, limit: int = 120) -> str:
@@ -165,7 +181,7 @@ def _short(value: str, limit: int = 120) -> str:
 # ---------------------------------------------------------------------- stages
 
 
-def _scan_sources(workspace: Path, findings: list[Finding], executed: list[str], not_executed: list[dict]) -> None:
+def _scan_sources(workspace: Path, findings: list[Finding], executed: list[str], not_executed: list[dict], ids: ValueIds) -> None:
     record_path = workspace / "build.json"
     if not record_path.is_file():
         not_executed.append({"check": "source-stage-scan", "reason": "No build record found; run `weft-tools build` first."})
@@ -180,12 +196,12 @@ def _scan_sources(workspace: Path, findings: list[Finding], executed: list[str],
         text = decode_body(path.read_bytes()[:MAX_SCAN_BYTES], src.get("encoding") or "utf-8")
         for match in scan_text(text):
             loc = Location(file=f"{workspace.name}/{src['source_file']}", url=src["url"], line=_line_of(text, match.start))
-            findings.append(_finding(match, Stage.SOURCE, loc, src["url"]))
+            findings.append(_finding(match, Stage.SOURCE, loc, src["url"], ids))
         scanned += 1
     executed.append(f"source-stage-scan ({scanned} pages of raw HTML, including comments, scripts and hidden elements)")
 
 
-def _scan_generated(output_dir: Path, findings: list[Finding], executed: list[str], not_executed: list[dict]) -> None:
+def _scan_generated(output_dir: Path, findings: list[Finding], executed: list[str], not_executed: list[dict], ids: ValueIds) -> None:
     if not output_dir.is_dir():
         not_executed.append({"check": "generated-stage-scan", "reason": f"Output directory {output_dir} not found."})
         return
@@ -198,19 +214,19 @@ def _scan_generated(output_dir: Path, findings: list[Finding], executed: list[st
         except json.JSONDecodeError:
             text = raw.decode("utf-8", errors="replace")
             for match in scan_text(text):
-                findings.append(_finding(match, Stage.GENERATED, Location(file=rel, line=_line_of(text, match.start)), rel))
+                findings.append(_finding(match, Stage.GENERATED, Location(file=rel, line=_line_of(text, match.start)), rel, ids))
             count += 1
             continue
         for pointer, value in _walk_json(doc):
             if _is_weft_digest(pointer, value):
                 continue
             for match in scan_text(value):
-                findings.append(_finding(match, Stage.GENERATED, Location(file=rel, json_pointer=pointer), rel))
+                findings.append(_finding(match, Stage.GENERATED, Location(file=rel, json_pointer=pointer), rel, ids))
         count += 1
     executed.append(f"generated-stage-scan ({count} representation files, every JSON string and key)")
 
 
-def _check_classification(config: WeftConfig, output_dir: Path, findings: list[Finding], executed: list[str]) -> None:
+def _check_classification(config: WeftConfig, output_dir: Path, findings: list[Finding], executed: list[str], ids: ValueIds) -> None:
     site_map = output_dir / ".well-known/weft/site-map.json"
     if not site_map.is_file():
         return
@@ -228,9 +244,9 @@ def _check_classification(config: WeftConfig, output_dir: Path, findings: list[F
                     severity=Severity.CRITICAL,
                     confidence=Confidence.HIGH,
                     stage=Stage.GENERATED,
-                    location=Location(file=f".well-known/weft/{entry.get('href', '')}", url=entry["url"]),
-                    evidence=path,
-                    value_sha256=vh,
+                    location=Location(file=f".well-known/weft/{entry.get('href', '')}", url=mask_urls(entry["url"])),
+                    evidence=mask_urls(path),
+                    value_id=ids(entry["url"]),
                     impact="Content the developer classified as non-public would be exposed to agents.",
                     remediation="Rebuild so the page is excluded, or correct the classification rules.",
                     fingerprint=fingerprint("classified-content-published", Stage.GENERATED, path, vh),
@@ -301,17 +317,18 @@ def run_security_scan(config: WeftConfig, base_dir: str | Path = ".", now: datet
     executed: list[str] = []
     not_executed: list[dict] = [{"check": c, "reason": r} for c, r in NOT_EXECUTED_ALWAYS]
 
+    ids = ValueIds()  # key lives only for this scan
     validation = validate_output(output_dir)
     executed.append("schema-and-integrity-validation")
-    _scan_sources(workspace, findings, executed, not_executed)
-    _scan_generated(output_dir, findings, executed, not_executed)
-    _check_classification(config, output_dir, findings, executed)
+    _scan_sources(workspace, findings, executed, not_executed, ids)
+    _scan_generated(output_dir, findings, executed, not_executed, ids)
+    _check_classification(config, output_dir, findings, executed, ids)
 
     findings = _dedupe(findings)
-    generated_hashes = {(f.rule_id, f.value_sha256) for f in findings if f.stage is Stage.GENERATED}
+    generated_ids = {(f.rule_id, f.value_id) for f in findings if f.stage is Stage.GENERATED}
     for f in findings:
         if f.stage is Stage.SOURCE:
-            f.propagated_to_representation = (f.rule_id, f.value_sha256) in generated_hashes
+            f.propagated_to_representation = (f.rule_id, f.value_id) in generated_ids
     _apply_acceptances(config, findings, now.date())
     findings.sort(key=lambda f: (-f.severity.rank, f.stage.value, f.rule_id, f.location.file or ""))
 
