@@ -6,8 +6,8 @@ dist/
 build/
 *.egg-info/
 
-# AgentWeb workspace: source cache, security reports, approval records.
-.agentweb/
+# WEFT workspace: source cache, security reports, approval records.
+.weft/
 # Default build output (unapproved staging) and approved snapshot.
-agentweb-output/
-agentweb-public/
+weft-output/
+weft-public/

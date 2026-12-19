@@ -1,4 +1,4 @@
-"""``agentweb`` command-line interface.
+"""``weft`` command-line interface.
 
 Exit codes: 0 success, 1 blocked or invalid, 2 usage/configuration error.
 """
@@ -11,21 +11,21 @@ from typing import Optional
 
 import typer
 
-from agentweb import SPEC_VERSION, __version__
-from agentweb.config import DEFAULT_CONFIG_FILE, AgentWebConfig, load_config, render_default_config
+from weft import SPEC_VERSION, __version__
+from weft.config import DEFAULT_CONFIG_FILE, WeftConfig, load_config, render_default_config
 
-app = typer.Typer(help="AgentWeb: make websites understandable to AI agents, and check what you expose.",
+app = typer.Typer(help="WEFT: make websites understandable to AI agents, and check what you expose.",
                   no_args_is_help=True, add_completion=False)
 security_app = typer.Typer(help="Security assurance commands.", no_args_is_help=True)
 app.add_typer(security_app, name="security")
 
-ConfigOpt = typer.Option(DEFAULT_CONFIG_FILE, "--config", "-c", help="Path to agentweb.yaml.")
+ConfigOpt = typer.Option(DEFAULT_CONFIG_FILE, "--config", "-c", help="Path to weft.yaml.")
 
 
-def _load(config: str) -> tuple[AgentWebConfig, Path]:
+def _load(config: str) -> tuple[WeftConfig, Path]:
     path = Path(config)
     if not path.is_file():
-        typer.echo(f"error: {path} not found. Run `agentweb init --url <site>` first.", err=True)
+        typer.echo(f"error: {path} not found. Run `weft init --url <site>` first.", err=True)
         raise typer.Exit(2)
     try:
         return load_config(path), path.parent
@@ -37,7 +37,7 @@ def _load(config: str) -> tuple[AgentWebConfig, Path]:
 @app.command()
 def version() -> None:
     """Show tool and format versions."""
-    typer.echo(f"agentweb {__version__} (representation format {SPEC_VERSION})")
+    typer.echo(f"weft {__version__} (representation format {SPEC_VERSION})")
 
 
 @app.command()
@@ -47,14 +47,14 @@ def init(
     config: str = ConfigOpt,
     force: bool = typer.Option(False, help="Overwrite an existing configuration file."),
 ) -> None:
-    """Create agentweb.yaml."""
+    """Create weft.yaml."""
     path = Path(config)
     if path.exists() and not force:
         typer.echo(f"error: {path} already exists (use --force to overwrite)", err=True)
         raise typer.Exit(2)
     text = render_default_config(url, name)
     try:
-        AgentWebConfig.model_validate(__import__("yaml").safe_load(text))
+        WeftConfig.model_validate(__import__("yaml").safe_load(text))
     except Exception as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
@@ -65,10 +65,10 @@ def init(
 @app.command()
 def build(config: str = ConfigOpt) -> None:
     """Discover, extract and generate the representation (unapproved staging output)."""
-    from agentweb.sdk import AgentWeb
+    from weft.sdk import Weft
 
     cfg, base = _load(config)
-    aw = AgentWeb(config=cfg, base_dir=base)
+    aw = Weft(config=cfg, base_dir=base)
     typer.echo(f"crawling {cfg.site.url} (max {cfg.crawl.max_pages} pages, {cfg.crawl.requests_per_second} req/s)")
     crawl = aw.discover()
     typer.echo(f"robots.txt: {crawl.robots_status}; fetched {len(crawl.pages)} page(s); skipped {len(crawl.skipped)}")
@@ -80,13 +80,13 @@ def build(config: str = ConfigOpt) -> None:
         typer.echo(f"warning: {w['url']}: {w['warning']}", err=True)
     if result.excluded:
         typer.echo(f"excluded {len(result.excluded)} non-public page(s) by classification rules")
-    typer.echo("next: agentweb validate && agentweb security scan")
+    typer.echo("next: weft validate && weft security scan")
 
 
 @app.command()
 def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--json")) -> None:
     """Validate the generated representation (schemas, digests, references, unexpected files)."""
-    from agentweb.validation.validator import validate_output
+    from weft.validation.validator import validate_output
 
     cfg, base = _load(config)
     report = validate_output(base / cfg.output.directory)
@@ -103,8 +103,8 @@ def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--jso
 @security_app.command("scan")
 def security_scan(config: str = ConfigOpt) -> None:
     """Run deterministic security checks and evaluate the publishing gate."""
-    from agentweb.security.engine import run_security_scan
-    from agentweb.security.reporting import report_dir
+    from weft.security.engine import run_security_scan
+    from weft.security.reporting import report_dir
 
     cfg, base = _load(config)
     report = run_security_scan(cfg, base)
@@ -133,8 +133,8 @@ def publish(
     config: str = ConfigOpt,
 ) -> None:
     """Re-validate, re-scan and, if the gate passes, write the approved snapshot."""
-    from agentweb.publishing.publisher import PublishBlocked
-    from agentweb.publishing.publisher import publish as do_publish
+    from weft.publishing.publisher import PublishBlocked
+    from weft.publishing.publisher import publish as do_publish
 
     cfg, base = _load(config)
     try:
@@ -157,8 +157,8 @@ def serve(
     port: int = typer.Option(8765),
 ) -> None:
     """Serve the approved snapshot over HTTP (refuses unapproved or modified files)."""
-    from agentweb.publishing.publisher import ApprovalError, load_approved_files
-    from agentweb.publishing.server import make_server
+    from weft.publishing.publisher import ApprovalError, load_approved_files
+    from weft.publishing.server import make_server
 
     cfg, base = _load(config)
     try:
@@ -167,7 +167,7 @@ def serve(
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from exc
     server = make_server(files, host, port)
-    typer.echo(f"serving {len(files)} approved file(s) at http://{host}:{port}/.well-known/agentweb.json (Ctrl+C to stop)")
+    typer.echo(f"serving {len(files)} approved file(s) at http://{host}:{port}/.well-known/weft.json (Ctrl+C to stop)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -179,7 +179,7 @@ def serve(
 @app.command()
 def schema(output: str = typer.Option("specification/schemas", help="Directory for JSON Schema files.")) -> None:
     """Export JSON Schemas for the representation documents."""
-    from agentweb.schemas.export import write_schemas
+    from weft.schemas.export import write_schemas
 
     for path in write_schemas(Path(output)):
         typer.echo(f"wrote {path}")

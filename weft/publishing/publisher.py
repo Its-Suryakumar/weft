@@ -20,9 +20,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from agentweb.config import AgentWebConfig
-from agentweb.generation.builder import BUILD_MARKER, _safe_replace_dir, dump_json
-from agentweb.security.engine import SecurityReport, representation_digest, run_security_scan
+from weft.config import WeftConfig
+from weft.generation.builder import BUILD_MARKER, _safe_replace_dir, dump_json
+from weft.security.engine import SecurityReport, representation_digest, run_security_scan
 
 APPROVAL_FILE = "approval.json"
 
@@ -46,7 +46,7 @@ class PublishResult:
     report: SecurityReport
 
 
-def publish(config: AgentWebConfig, base_dir: str | Path = ".", *, approved_by: str) -> PublishResult:
+def publish(config: WeftConfig, base_dir: str | Path = ".", *, approved_by: str) -> PublishResult:
     if not approved_by.strip():
         raise ValueError("approved_by is required: publishing is an explicit developer decision")
     base = Path(base_dir)
@@ -62,7 +62,7 @@ def publish(config: AgentWebConfig, base_dir: str | Path = ".", *, approved_by: 
         raise PublishBlocked(["representation changed during the security scan"], report)
 
     files: dict[str, str] = {}
-    staged = Path(tempfile.mkdtemp(prefix=".agentweb-publish-", dir=public_dir.parent if public_dir.parent.exists() else base))
+    staged = Path(tempfile.mkdtemp(prefix=".weft-publish-", dir=public_dir.parent if public_dir.parent.exists() else base))
     try:
         for src in sorted(p for p in output_dir.rglob("*") if p.is_file() and p.name != BUILD_MARKER):
             rel = src.relative_to(output_dir).as_posix()
@@ -97,13 +97,13 @@ def publish(config: AgentWebConfig, base_dir: str | Path = ".", *, approved_by: 
     return PublishResult(public_dir=public_dir, approval_path=approval_path, files=files, report=report)
 
 
-def load_approved_files(config: AgentWebConfig, base_dir: str | Path = ".") -> dict[str, bytes]:
+def load_approved_files(config: WeftConfig, base_dir: str | Path = ".") -> dict[str, bytes]:
     """Return approved files (path -> bytes) after verifying them against the approval record."""
     base = Path(base_dir)
     approval_path = base / config.output.workspace / APPROVAL_FILE
     public_dir = base / config.output.public_directory
     if not approval_path.is_file():
-        raise ApprovalError("no approval record found; run `agentweb publish` first")
+        raise ApprovalError("no approval record found; run `weft publish` first")
     approval = json.loads(approval_path.read_text(encoding="utf-8"))
     expected: dict[str, str] = approval["files"]
     files: dict[str, bytes] = {}

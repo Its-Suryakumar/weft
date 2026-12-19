@@ -1,6 +1,6 @@
-# AgentWeb
+# WEFT: Web Extraction Framework for Tools
 
-AgentWeb turns a website you own into a structured, provenance-aware
+WEFT turns a website you own into a structured, provenance-aware
 representation that AI agents can discover and read directly. Before anything
 is published, it checks that the representation doesn't expose credentials,
 personal data or other sensitive information.
@@ -9,10 +9,16 @@ personal data or other sensitive information.
 > is covered by tests. Read [docs/status.md](docs/status.md) for what is and
 > isn't implemented. MCP, AI features and real-site benchmarks are not built yet.
 
+> **Naming.** The project was called AgentWeb until December 2026. On PyPI it
+> is `weft-tools`, because `weft` is taken by an unrelated agent-orchestration
+> project. Its import package and command are both `weft`, so the two
+> projects cannot be installed in the same environment. See
+> [docs/what-we-built.md](docs/what-we-built.md#naming).
+
 ## Why
 
 Agents usually rebuild a site's structure by crawling and parsing HTML made for
-people. AgentWeb produces the agent-facing view once, at the publisher's end:
+people. WEFT produces the agent-facing view once, at the publisher's end:
 
 - **Structure preserved:** page hierarchy, heading-based sections, typed
   blocks (paragraphs, lists, tables, code, quotes, images), links, navigation.
@@ -29,14 +35,14 @@ people. AgentWeb produces the agent-facing view once, at the publisher's end:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]"      # distribution name: weft-tools
 
-agentweb init --url https://your-site.example     # writes agentweb.yaml
-agentweb build                                     # crawl, extract, generate → agentweb-output/
-agentweb validate                                  # schemas, digests, references
-agentweb security scan                             # report in .agentweb/reports/, exit 1 if blocked
-agentweb publish --approved-by "your name"         # re-scan; approved snapshot → agentweb-public/
-agentweb serve                                     # local preview on 127.0.0.1:8765
+weft init --url https://your-site.example     # writes weft.yaml
+weft build                                     # crawl, extract, generate → weft-output/
+weft validate                                  # schemas, digests, references
+weft security scan                             # report in .weft/reports/, exit 1 if blocked
+weft publish --approved-by "your name"         # re-scan; approved snapshot → weft-public/
+weft serve                                     # local preview on 127.0.0.1:8765
 ```
 
 Then ask the example agent a question. It uses only the standard library and
@@ -46,27 +52,27 @@ knows nothing but the base URL:
 python examples/agent_client.py http://127.0.0.1:8765 "Where did she study?"
 ```
 
-To deploy, copy `agentweb-public/.well-known/` to your web root.
+To deploy, copy `weft-public/.well-known/` to your web root.
 
-Only run AgentWeb on sites you own or are authorised to process.
+Only run WEFT on sites you own or are authorised to process.
 
 ## Output
 
 ```
-/.well-known/agentweb.json                   manifest: discovery entry point
-/.well-known/agentweb/site-map.json          hierarchy, outlines, verbatim excerpts, digests
-/.well-known/agentweb/pages/<page_id>.json   sections, blocks, links, media, provenance
+/.well-known/weft.json                   manifest: discovery entry point
+/.well-known/weft/site-map.json          hierarchy, outlines, verbatim excerpts, digests
+/.well-known/weft/pages/<page_id>.json   sections, blocks, links, media, provenance
 ```
 
-Format specification: [specification/agentweb-0.1.md](specification/agentweb-0.1.md).
+Format specification: [specification/weft-0.1.md](specification/weft-0.1.md).
 JSON Schemas: [specification/schemas/](specification/schemas/).
 
 ## Python SDK
 
 ```python
-from agentweb import AgentWeb
+from weft import WEFT
 
-site = AgentWeb(url="https://your-site.example")
+site = WEFT(url="https://your-site.example")
 site.build()                       # discover + generate
 assert site.validate().ok
 report = site.security_scan()
@@ -74,7 +80,7 @@ if not report.blocked:
     site.publish(approved_by="you")
 ```
 
-## Configuration (`agentweb.yaml`)
+## Configuration (`weft.yaml`)
 
 ```yaml
 site:
@@ -115,7 +121,7 @@ that a site is secure.
 ```bash
 pip install -e ".[dev]"
 pytest                 # all tests, no network needed
-agentweb schema        # regenerate JSON Schemas after changing models
+weft schema        # regenerate JSON Schemas after changing models
 ```
 
 ## License

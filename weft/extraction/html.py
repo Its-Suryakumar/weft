@@ -19,8 +19,8 @@ from typing import Any, Callable
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
-from agentweb.discovery.urls import normalize_url
-from agentweb.schemas.representation import (
+from weft.discovery.urls import normalize_url
+from weft.schemas.representation import (
     CodeBlock,
     ImageBlock,
     Link,

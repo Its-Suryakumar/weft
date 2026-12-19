@@ -2,12 +2,12 @@
 
 This document covers four things: how the v0.1 implementation is put together,
 a critical review of `BUILD.md`, the decisions taken for the unresolved items
-in BUILD.md §18, and how AgentWeb compares with existing work.
+in BUILD.md §18, and how WEFT compares with existing work.
 
 ## 1. Pipeline as implemented
 
 ```
-agentweb.yaml
+weft.yaml
     │
     ▼
 discovery/crawler.py ──► robots.txt (RFC 9309), sitemaps (defusedxml), same-host scope,
@@ -18,34 +18,34 @@ extraction/html.py ────► sections + typed blocks, links, media, allow-
     ▼
 structure/hierarchy.py ► parent/child/depth from URL paths
     ▼
-generation/builder.py ─► agentweb-output/.well-known/...   (unapproved staging)
-    │                     .agentweb/source/*.html + build.json (workspace, never published)
+generation/builder.py ─► weft-output/.well-known/...   (unapproved staging)
+    │                     .weft/source/*.html + build.json (workspace, never published)
     ▼
 validation/validator.py  schemas, digests, references, hierarchy, unexpected files
     ▼
 security/engine.py ────► source stage + generated stage + access-boundary check
-    │                     → .agentweb/reports/security-report.{json,sarif}
+    │                     → .weft/reports/security-report.{json,sarif}
     ▼
-publishing/publisher.py  re-validate, re-scan, gate → agentweb-public/ + .agentweb/approval.json
+publishing/publisher.py  re-validate, re-scan, gate → weft-public/ + .weft/approval.json
     ▼
 publishing/server.py ──► serves only approved, digest-verified files (stdlib HTTP)
     ▼
-examples/agent_client.py independent consumer (stdlib only, no agentweb import)
+examples/agent_client.py independent consumer (stdlib only, no weft import)
 ```
 
 Three directories keep trust levels apart:
 
 | Directory | Contents | Published? |
 |---|---|---|
-| `agentweb-output/` | Latest build. Not yet approved. | No |
-| `.agentweb/` | Raw source HTML, build record, security reports, approval record. | **Never** |
-| `agentweb-public/` | Snapshot that passed the gate, with every file digest recorded. | Yes, deployed by the developer |
+| `weft-output/` | Latest build. Not yet approved. | No |
+| `.weft/` | Raw source HTML, build record, security reports, approval record. | **Never** |
+| `weft-public/` | Snapshot that passed the gate, with every file digest recorded. | Yes, deployed by the developer |
 
 ## 2. Critical review of BUILD.md
 
 These are the weaknesses found while implementing, with what v0.1 does about each.
 
-1. **The format alone does not differentiate AgentWeb.** NLWeb, llms.txt and
+1. **The format alone does not differentiate WEFT.** NLWeb, llms.txt and
    "markdown for agents" features at CDNs and hosts all give agents a
    machine-friendly view of a site. The defensible parts are (a) provenance
    and integrity, and (b) a security gate between extraction and publication.
@@ -56,7 +56,7 @@ These are the weaknesses found while implementing, with what v0.1 does about eac
    `security.block_on`. Blocking does not depend on confidence. The only way
    past a block is an explicit, justified, optionally expiring accepted risk,
    keyed by fingerprint.
-3. **Secrets already present in public HTML are already exposed.** AgentWeb
+3. **Secrets already present in public HTML are already exposed.** WEFT
    cannot un-leak them. Its specific job is not to *amplify* them into a
    structured, agent-optimised feed, and to tell the developer. The report
    therefore separates `source` and `generated` findings, and states for each
@@ -116,7 +116,7 @@ listed here are open (see §4).
 
 ### D3. HTTP discovery convention (§18.3)
 
-- **Decision:** `/.well-known/agentweb.json`, with relative references resolved per RFC 3986.
+- **Decision:** `/.well-known/weft.json`, with relative references resolved per RFC 3986.
 - **Trade-off:** dot-directories are awkward on some static hosts. Relative references let the files live at any base path.
 
 ### D4. Crawl scope and URL normalisation (§18.4)
@@ -132,7 +132,7 @@ listed here are open (see §4).
 
 - **Decision:** content is `source`, hierarchy is `derived`, and `llm_inferred` is reserved.
 - **Recorded per page:** raw-body SHA-256, canonical content SHA-256, fetch time, `Last-Modified`, `ETag`, and `article:modified_time`.
-- **Rationale:** consumers can tell what the site said from what AgentWeb computed. Content hashes support future incremental sync.
+- **Rationale:** consumers can tell what the site said from what WEFT computed. Content hashes support future incremental sync.
 
 ### D6. Security scanner integration strategy (§18.7)
 
@@ -158,13 +158,13 @@ listed here are open (see §4).
 
 Status checked December 2026. These projects move quickly, so recheck before relying on this table.
 
-| | What it is | Overlap with AgentWeb | Difference |
+| | What it is | Overlap with WEFT | Difference |
 |---|---|---|---|
 | **MCP** | Protocol for exposing resources and tools to AI applications | Planned transport for the representation | A protocol, not a representation generator or security gate. Complementary. |
-| **NLWeb** (Microsoft) | Conversational `/ask` endpoint over Schema.org data; each instance is also an MCP server | Agent access to site content | A runtime query service, usually backed by an LLM and a vector store. AgentWeb produces static, verbatim, provenance-tagged files and gates them for leaks. They could work together: NLWeb could index AgentWeb output. |
-| **WebMCP** | In-browser API for pages to expose tools to agents (W3C Community Group draft; API still moving) | Agent-facing interfaces | Actions inside a live page. AgentWeb is read-only content outside the browser. |
-| **llms.txt** | Markdown index of key pages at `/llms.txt` | Discovery and an agent-friendly summary | Hand-written, no structure, provenance or integrity. Adoption is modest and AI crawlers rarely read it. AgentWeb could generate one as an interoperability output. |
-| **Schema.org / JSON-LD** | Vocabulary for structured facts | Semantics | Covers entities, not page structure or content. Preserved verbatim by AgentWeb. |
-| **XML sitemaps** | List of URLs for crawlers | Discovery | URLs only. AgentWeb reads them as input. |
-| **Crawlers and extractors** (for example Trafilatura, Crawl4AI, Firecrawl) | Extract main content or Markdown | Extraction | Produce content for the *consumer's* pipeline. AgentWeb produces a *publisher-approved*, validated artifact with a security gate. |
-| **Secret scanners** (Gitleaks, TruffleHog) | Detect credentials in code and files | Detection | Do not understand the representation or the publishing boundary. AgentWeb wraps detection in a stage-aware gate and should reuse them. |
+| **NLWeb** (Microsoft) | Conversational `/ask` endpoint over Schema.org data; each instance is also an MCP server | Agent access to site content | A runtime query service, usually backed by an LLM and a vector store. WEFT produces static, verbatim, provenance-tagged files and gates them for leaks. They could work together: NLWeb could index WEFT output. |
+| **WebMCP** | In-browser API for pages to expose tools to agents (W3C Community Group draft; API still moving) | Agent-facing interfaces | Actions inside a live page. WEFT is read-only content outside the browser. |
+| **llms.txt** | Markdown index of key pages at `/llms.txt` | Discovery and an agent-friendly summary | Hand-written, no structure, provenance or integrity. Adoption is modest and AI crawlers rarely read it. WEFT could generate one as an interoperability output. |
+| **Schema.org / JSON-LD** | Vocabulary for structured facts | Semantics | Covers entities, not page structure or content. Preserved verbatim by WEFT. |
+| **XML sitemaps** | List of URLs for crawlers | Discovery | URLs only. WEFT reads them as input. |
+| **Crawlers and extractors** (for example Trafilatura, Crawl4AI, Firecrawl) | Extract main content or Markdown | Extraction | Produce content for the *consumer's* pipeline. WEFT produces a *publisher-approved*, validated artifact with a security gate. |
+| **Secret scanners** (Gitleaks, TruffleHog) | Detect credentials in code and files | Detection | Do not understand the representation or the publishing boundary. WEFT wraps detection in a stage-aware gate and should reuse them. |

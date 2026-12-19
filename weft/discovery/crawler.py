@@ -23,9 +23,9 @@ import httpx
 from bs4 import BeautifulSoup
 from defusedxml import ElementTree as SafeET
 
-from agentweb.config import CrawlConfig
-from agentweb.discovery.robots import RobotsPolicy
-from agentweb.discovery.urls import CrawlScope, normalize_url, redact_url
+from weft.config import CrawlConfig
+from weft.discovery.robots import RobotsPolicy
+from weft.discovery.urls import CrawlScope, normalize_url, redact_url
 
 log = logging.getLogger(__name__)
 
@@ -270,7 +270,7 @@ class Crawler:
 def _robots_directives(soup: BeautifulSoup, headers: dict[str, str]) -> set[str]:
     values: list[str] = []
     for meta in soup.find_all("meta", attrs={"name": True}):
-        if meta.get("name", "").lower() in ("robots", "agentweb"):
+        if meta.get("name", "").lower() in ("robots", "weft"):
             values.append(meta.get("content", ""))
     header = headers.get("x-robots-tag")
     if header:

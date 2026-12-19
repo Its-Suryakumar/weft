@@ -1,8 +1,8 @@
-"""Canonical AgentWeb representation models (format version 0.1).
+"""Canonical WEFT representation models (format version 0.1).
 
 These Pydantic models are the single source of truth for the published format.
 JSON Schemas under ``specification/schemas`` are generated from them
-(``agentweb schema``) and a test asserts they stay in sync.
+(``weft schema``) and a test asserts they stay in sync.
 
 Every model forbids unknown fields so that unexpected data cannot silently
 enter the public representation (BUILD.md 8.3).
@@ -143,7 +143,7 @@ class Freshness(StrictModel):
 
 
 class PageDocument(StrictModel):
-    agentweb_version: str
+    weft_version: str
     type: Literal["page"] = "page"
     id: PageId
     url: str
@@ -207,7 +207,7 @@ class NavItem(StrictModel):
 
 
 class SiteMap(StrictModel):
-    agentweb_version: str
+    weft_version: str
     type: Literal["site-map"] = "site-map"
     site_url: str
     generated_at: datetime
@@ -227,7 +227,7 @@ class SiteInfo(StrictModel):
 
 
 class Generator(StrictModel):
-    name: Literal["agentweb"] = "agentweb"
+    name: Literal["weft"] = "weft"
     version: str
 
 
@@ -262,7 +262,7 @@ class ContentPolicy(StrictModel):
 
 
 class Manifest(StrictModel):
-    agentweb_version: str
+    weft_version: str
     type: Literal["manifest"] = "manifest"
     site: SiteInfo
     generator: Generator

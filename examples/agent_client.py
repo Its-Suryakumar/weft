@@ -1,7 +1,7 @@
-"""An independent, deterministic agent that consumes an AgentWeb representation.
+"""An independent, deterministic agent that consumes a WEFT representation.
 
-It deliberately does not import the ``agentweb`` package: it knows only a site's
-base URL and the published discovery convention (``/.well-known/agentweb.json``).
+It deliberately does not import the ``weft`` package: it knows only a site's
+base URL and the published discovery convention (``/.well-known/weft.json``).
 It uses only the Python standard library.
 
 What it does:
@@ -28,7 +28,7 @@ import urllib.request
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
-WELL_KNOWN = "/.well-known/agentweb.json"
+WELL_KNOWN = "/.well-known/weft.json"
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP = {"the", "a", "an", "is", "are", "of", "to", "in", "on", "and", "what", "where", "who", "did", "does",
          "how", "which", "for", "with", "about", "me", "tell", "her", "his", "their", "jane", "doe"}
@@ -45,7 +45,7 @@ class Answer:
     bytes_downloaded: int
 
 
-class AgentWebClient:
+class WeftClient:
     def __init__(self, base_url: str, opener: urllib.request.OpenerDirector | None = None) -> None:
         self.base_url = base_url.rstrip("/")
         # An explicit opener without proxies keeps local tests independent of environment proxy settings.
@@ -54,7 +54,7 @@ class AgentWebClient:
         self.bytes_downloaded = 0
 
     def _get(self, url: str) -> bytes:
-        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "agentweb-example-agent/0.1"})
+        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "weft-example-agent/0.1"})
         with self.opener.open(req, timeout=10) as resp:
             data = resp.read()
         self.requests_made += 1
@@ -65,7 +65,7 @@ class AgentWebClient:
         manifest_url = self.base_url + WELL_KNOWN
         manifest = json.loads(self._get(manifest_url))
         if manifest.get("type") != "manifest":
-            raise ValueError("not an AgentWeb manifest")
+            raise ValueError("not a WEFT manifest")
         return manifest_url, manifest
 
     def site_map(self) -> tuple[str, dict, dict]:
@@ -147,7 +147,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print(__doc__)
         return 2
-    ans = AgentWebClient(argv[1]).answer(argv[2])
+    ans = WeftClient(argv[1]).answer(argv[2])
     print(f"Q: {ans.question}\n")
     print(f"From page '{ans.page_id}', section '{ans.section_heading}':\n{ans.text}\n")
     print(f"Source: {ans.source_url}")

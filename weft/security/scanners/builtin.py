@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 from urllib.parse import parse_qsl, urlsplit
 
-from agentweb.security.findings import Confidence, Severity
+from weft.security.findings import Confidence, Severity
 
 RULESET_VERSION = "0.1.0"
 

@@ -25,7 +25,7 @@ def make_handler(files: dict[str, bytes]) -> type[BaseHTTPRequestHandler]:
     routes = {"/" + rel: (data, '"' + hashlib.sha256(data).hexdigest()[:32] + '"') for rel, data in files.items()}
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "AgentWeb"
+        server_version = "WEFT"
         sys_version = ""
 
         def _send(self, include_body: bool) -> None:

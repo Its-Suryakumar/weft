@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sitekit import FIXTURES
 
-from agentweb.extraction.html import extract_page
+from weft.extraction.html import extract_page
 
 BASE = "http://portfolio.test"
 

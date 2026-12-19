@@ -1,4 +1,4 @@
-"""Validation of a generated AgentWeb representation directory.
+"""Validation of a generated WEFT representation directory.
 
 Checks performed:
 - every document validates against its schema (unknown fields rejected)
@@ -17,9 +17,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from agentweb import SPEC_VERSION
-from agentweb.generation.builder import BUILD_MARKER, MANIFEST_PATH, sha256_bytes
-from agentweb.schemas.representation import Manifest, PageDocument, SiteMap
+from weft import SPEC_VERSION
+from weft.generation.builder import BUILD_MARKER, MANIFEST_PATH, sha256_bytes
+from weft.schemas.representation import Manifest, PageDocument, SiteMap
 
 
 @dataclass
@@ -86,8 +86,8 @@ def validate_output(output_dir: str | Path) -> ValidationReport:
     except ValidationError as exc:
         report.error("schema", f"manifest invalid: {exc.errors()[:3]}", MANIFEST_PATH)
         return report
-    if manifest.agentweb_version != SPEC_VERSION:
-        report.error("version", f"unsupported agentweb_version {manifest.agentweb_version}", MANIFEST_PATH)
+    if manifest.weft_version != SPEC_VERSION:
+        report.error("version", f"unsupported weft_version {manifest.weft_version}", MANIFEST_PATH)
 
     sm_path = _resolve(MANIFEST_PATH, manifest.resources.site_map.href)
     if sm_path is None:

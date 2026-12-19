@@ -203,10 +203,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
-    "agentweb_version": {
-      "title": "Agentweb Version",
-      "type": "string"
-    },
     "generated_at": {
       "format": "date-time",
       "title": "Generated At",
@@ -249,14 +245,18 @@
       "default": "site-map",
       "title": "Type",
       "type": "string"
+    },
+    "weft_version": {
+      "title": "Weft Version",
+      "type": "string"
     }
   },
   "required": [
-    "agentweb_version",
+    "weft_version",
     "site_url",
     "generated_at",
     "pages"
   ],
-  "title": "AgentWeb site-map (format 0.1)",
+  "title": "WEFT site-map (format 0.1)",
   "type": "object"
 }

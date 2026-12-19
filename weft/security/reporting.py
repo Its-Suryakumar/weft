@@ -11,11 +11,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from agentweb import __version__
-from agentweb.config import AgentWebConfig
-from agentweb.security.engine import SecurityReport
-from agentweb.security.findings import Severity, Stage
-from agentweb.security.scanners.builtin import all_rules
+from weft import __version__
+from weft.config import WeftConfig
+from weft.security.engine import SecurityReport
+from weft.security.findings import Severity, Stage
+from weft.security.scanners.builtin import all_rules
 
 _SARIF_LEVEL = {
     Severity.CRITICAL: "error", Severity.HIGH: "error", Severity.MEDIUM: "warning",
@@ -26,7 +26,7 @@ _SECURITY_SEVERITY = {
 }
 
 
-def report_dir(config: AgentWebConfig, base_dir: Path) -> Path:
+def report_dir(config: WeftConfig, base_dir: Path) -> Path:
     target = (base_dir / config.output.workspace / "reports").resolve()
     for forbidden in (config.output.directory, config.output.public_directory):
         root = (base_dir / forbidden).resolve()
@@ -59,7 +59,7 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
         if f.stage is Stage.SOURCE and loc.url:
             artifact = {"uri": loc.url}
         else:
-            artifact = {"uri": loc.file or "", "uriBaseId": "AGENTWEB_OUTPUT"}
+            artifact = {"uri": loc.file or "", "uriBaseId": "WEFT_OUTPUT"}
         physical: dict[str, Any] = {"artifactLocation": artifact}
         if loc.line:
             physical["region"] = {"startLine": loc.line}
@@ -71,7 +71,7 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
             "level": _SARIF_LEVEL[f.severity],
             "message": {"text": message},
             "locations": [{"physicalLocation": physical}],
-            "partialFingerprints": {"agentwebFingerprint/v1": f.fingerprint},
+            "partialFingerprints": {"weftFingerprint/v1": f.fingerprint},
             "properties": {"severity": f.severity.value, "confidence": f.confidence.value, "stage": f.stage.value},
         }
         if f.accepted:
@@ -82,7 +82,7 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
         "version": "2.1.0",
         "runs": [{
             "tool": {"driver": {
-                "name": "AgentWeb",
+                "name": "WEFT",
                 "version": __version__,
                 "informationUri": "https://github.com/Its-Suryakumar/agentweb",
                 "rules": rules,
@@ -92,7 +92,7 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
     }
 
 
-def write_reports(report: SecurityReport, config: AgentWebConfig, base_dir: Path) -> dict[str, Path]:
+def write_reports(report: SecurityReport, config: WeftConfig, base_dir: Path) -> dict[str, Path]:
     out = report_dir(config, base_dir)
     out.mkdir(parents=True, exist_ok=True)
     json_path = out / "security-report.json"

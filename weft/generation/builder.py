@@ -1,13 +1,13 @@
-"""Generate the AgentWeb representation from crawl results.
+"""Generate the WEFT representation from crawl results.
 
 Output layout (resolved relative to the site origin when deployed)::
 
-    .well-known/agentweb.json                      manifest (discovery entry point)
-    .well-known/agentweb/site-map.json             hierarchy + outlines + hashes
-    .well-known/agentweb/pages/<page_id>.json      one document per page
+    .well-known/weft.json                      manifest (discovery entry point)
+    .well-known/weft/site-map.json             hierarchy + outlines + hashes
+    .well-known/weft/pages/<page_id>.json      one document per page
 
 Raw source HTML and the build record are written to the *workspace*
-(``.agentweb/`` by default), never to the output directory, so they can be
+(``.weft/`` by default), never to the output directory, so they can be
 scanned but are never published.
 """
 
@@ -23,12 +23,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from agentweb import SPEC_VERSION, __version__
-from agentweb.config import AgentWebConfig
-from agentweb.discovery.crawler import CrawlResult, FetchResult
-from agentweb.discovery.urls import CrawlScope, normalize_url, page_id_for, redact_url
-from agentweb.extraction.html import ExtractedPage, extract_page
-from agentweb.schemas.representation import (
+from weft import SPEC_VERSION, __version__
+from weft.config import WeftConfig
+from weft.discovery.crawler import CrawlResult, FetchResult
+from weft.discovery.urls import CrawlScope, normalize_url, page_id_for, redact_url
+from weft.extraction.html import ExtractedPage, extract_page
+from weft.schemas.representation import (
     Classification,
     Freshness,
     Generator,
@@ -45,13 +45,13 @@ from agentweb.schemas.representation import (
     SiteMapEntry,
     Source,
 )
-from agentweb.structure.hierarchy import build_hierarchy
+from weft.structure.hierarchy import build_hierarchy
 
-MANIFEST_PATH = ".well-known/agentweb.json"
-DATA_DIR = ".well-known/agentweb"
+MANIFEST_PATH = ".well-known/weft.json"
+DATA_DIR = ".well-known/weft"
 SITE_MAP_PATH = f"{DATA_DIR}/site-map.json"
 PAGES_DIR = f"{DATA_DIR}/pages"
-BUILD_MARKER = ".agentweb-build.json"
+BUILD_MARKER = ".weft-build.json"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -156,7 +156,7 @@ def _safe_replace_dir(target: Path, staged: Path) -> None:
             raise RuntimeError(f"output path {target} exists and is not a directory")
         if any(target.iterdir()) and not (target / BUILD_MARKER).is_file():
             raise RuntimeError(
-                f"refusing to overwrite {target}: it is not empty and was not created by AgentWeb"
+                f"refusing to overwrite {target}: it is not empty and was not created by WEFT"
             )
         shutil.rmtree(target)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -164,7 +164,7 @@ def _safe_replace_dir(target: Path, staged: Path) -> None:
 
 
 class RepresentationBuilder:
-    def __init__(self, config: AgentWebConfig, base_dir: Path | str = ".", now: datetime | None = None) -> None:
+    def __init__(self, config: WeftConfig, base_dir: Path | str = ".", now: datetime | None = None) -> None:
         self.config = config
         self.base_dir = Path(base_dir)
         self.now = now or datetime.now(timezone.utc)
@@ -241,7 +241,7 @@ class RepresentationBuilder:
         # ---- write into a staging directory, then swap atomically-ish
         staging_parent = self.output_dir.parent
         staging_parent.mkdir(parents=True, exist_ok=True)
-        staged = Path(tempfile.mkdtemp(prefix=".agentweb-staging-", dir=staging_parent))
+        staged = Path(tempfile.mkdtemp(prefix=".weft-staging-", dir=staging_parent))
         try:
             entries: list[SiteMapEntry] = []
             site_name = self.config.site.name
@@ -253,7 +253,7 @@ class RepresentationBuilder:
                     if link.kind == "internal":
                         link.target_page_id = url_to_id.get(link.url)
                 doc = PageDocument(
-                    agentweb_version=SPEC_VERSION,
+                    weft_version=SPEC_VERSION,
                     id=pid,
                     url=url,
                     title=ex.title,
@@ -310,7 +310,7 @@ class RepresentationBuilder:
                     ]
 
             site_map = SiteMap(
-                agentweb_version=SPEC_VERSION,
+                weft_version=SPEC_VERSION,
                 site_url=self.site_url,
                 generated_at=self.now,
                 root=hierarchy.root,
@@ -322,13 +322,13 @@ class RepresentationBuilder:
             (staged / SITE_MAP_PATH).write_bytes(sm_bytes)
 
             manifest = Manifest(
-                agentweb_version=SPEC_VERSION,
+                weft_version=SPEC_VERSION,
                 site=SiteInfo(name=site_name, url=self.site_url, description=site_description, language=site_language),
                 generator=Generator(version=__version__),
                 generated_at=self.now,
                 resources=Resources(
-                    site_map=ResourceRef(href="agentweb/site-map.json", sha256=sha256_bytes(sm_bytes)),
-                    pages=PagesResource(href_template="agentweb/pages/{page_id}.json", count=len(entries)),
+                    site_map=ResourceRef(href="weft/site-map.json", sha256=sha256_bytes(sm_bytes)),
+                    pages=PagesResource(href_template="weft/pages/{page_id}.json", count=len(entries)),
                 ),
                 capabilities=["site-map", "pages"],
             )

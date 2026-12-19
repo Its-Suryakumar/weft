@@ -6,11 +6,11 @@ from datetime import date, timedelta
 import pytest
 from sitekit import Site
 
-from agentweb.config import AgentWebConfig
-from agentweb.security.engine import run_security_scan
-from agentweb.security.findings import Severity, Stage, redact
-from agentweb.security.reporting import report_dir
-from agentweb.security.scanners.builtin import scan_text
+from weft.config import WeftConfig
+from weft.security.engine import run_security_scan
+from weft.security.findings import Severity, Stage, redact
+from weft.security.reporting import report_dir
+from weft.security.scanners.builtin import scan_text
 
 PAGE = "<html><head><title>Leaky</title></head><body><main><h1>Leaky</h1>{body}</main></body></html>"
 
@@ -73,11 +73,11 @@ def test_leak_in_visible_content_blocks_publishing(build_site, tmp_path, secrets
     assert report.blocked
     gen = [f for f in report.findings if f.rule_id == "aws-access-key-id" and f.stage is Stage.GENERATED]
     assert gen and gen[0].severity is Severity.CRITICAL
-    assert gen[0].location.file == ".well-known/agentweb/pages/contact.json"
+    assert gen[0].location.file == ".well-known/weft/pages/contact.json"
     assert gen[0].location.json_pointer.startswith("/sections/")
     src = [f for f in report.findings if f.rule_id == "aws-access-key-id" and f.stage is Stage.SOURCE]
     assert src and src[0].propagated_to_representation is True
-    for path in (tmp_path / ".agentweb/reports").iterdir():
+    for path in (tmp_path / ".weft/reports").iterdir():
         assert secrets.aws_key_id not in path.read_text(), f"secret leaked into {path.name}"
 
 
@@ -97,7 +97,7 @@ def test_block_on_source_findings_option(build_site, secrets):
 def test_stricter_threshold_blocks_high(build_site, secrets):
     aw, _ = build_site(_leaky_site(f"<p>{secrets.jwt}</p>"))
     assert not aw.security_scan().blocked
-    aw.config = AgentWebConfig.model_validate({**aw.config.model_dump(), "security": {"block_on": "high"}})
+    aw.config = WeftConfig.model_validate({**aw.config.model_dump(), "security": {"block_on": "high"}})
     assert aw.security_scan().blocked
 
 
@@ -107,22 +107,22 @@ def test_accepted_risk_requires_justification_and_can_expire(build_site, secrets
     risks = [{"fingerprint": fp, "justification": "Synthetic key used in a public tutorial", "approved_by": "owner"}
              for fp in blocking]
     base = aw.config.model_dump()
-    aw.config = AgentWebConfig.model_validate({**base, "security": {"accepted_risks": risks}})
+    aw.config = WeftConfig.model_validate({**base, "security": {"accepted_risks": risks}})
     report = aw.security_scan()
     assert not report.blocked and report.summary["accepted"] == len(blocking)
 
     expired = (date.today() - timedelta(days=1)).isoformat()
-    aw.config = AgentWebConfig.model_validate(
+    aw.config = WeftConfig.model_validate(
         {**base, "security": {"accepted_risks": [{**r, "expires": expired} for r in risks]}})
     assert aw.security_scan().blocked
 
     with pytest.raises(ValueError):
-        AgentWebConfig.model_validate({**base, "security": {"accepted_risks": [{**risks[0], "justification": "ok"}]}})
+        WeftConfig.model_validate({**base, "security": {"accepted_risks": [{**risks[0], "justification": "ok"}]}})
 
 
 def test_classified_page_in_output_is_critical(build_site):
     aw, _ = build_site()  # built without classification rules
-    aw.config = AgentWebConfig.model_validate(
+    aw.config = WeftConfig.model_validate(
         {**aw.config.model_dump(), "classification": [{"pattern": "/about", "level": "restricted"}]})
     report = aw.security_scan()
     assert report.blocked
@@ -132,13 +132,13 @@ def test_classified_page_in_output_is_critical(build_site):
 def test_report_contents_and_coverage_are_honest(build_site, tmp_path):
     aw, _ = build_site()
     report = aw.security_scan()
-    data = json.loads((tmp_path / ".agentweb/reports/security-report.json").read_text())
+    data = json.loads((tmp_path / ".weft/reports/security-report.json").read_text())
     not_executed = {n["check"] for n in data["coverage"]["not_executed"]}
     assert {"source-code-repository", "agent-attack-simulation", "javascript-rendered-content"} <= not_executed
     assert "does not prove" in data["disclaimer"]
     assert data["representation_digest"] == report.representation_digest
-    sarif = json.loads((tmp_path / ".agentweb/reports/security-report.sarif").read_text())
-    assert sarif["version"] == "2.1.0" and sarif["runs"][0]["tool"]["driver"]["name"] == "AgentWeb"
+    sarif = json.loads((tmp_path / ".weft/reports/security-report.sarif").read_text())
+    assert sarif["version"] == "2.1.0" and sarif["runs"][0]["tool"]["driver"]["name"] == "WEFT"
     rule_ids = {r["id"] for r in sarif["runs"][0]["tool"]["driver"]["rules"]}
     assert all(r["ruleId"] in rule_ids for r in sarif["runs"][0]["results"])
 
@@ -155,14 +155,14 @@ def test_fixture_site_findings(build_site):
 
 
 def test_reports_are_never_written_into_output(tmp_path):
-    cfg = AgentWebConfig.model_validate({"site": {"url": "https://e.com"},
-                                         "output": {"directory": "out", "workspace": "out/.agentweb"}})
+    cfg = WeftConfig.model_validate({"site": {"url": "https://e.com"},
+                                         "output": {"directory": "out", "workspace": "out/.weft"}})
     with pytest.raises(RuntimeError, match="refusing"):
         report_dir(cfg, tmp_path)
 
 
 def test_scan_without_build_reports_missing_stages(tmp_path):
-    cfg = AgentWebConfig.model_validate({"site": {"url": "https://e.com"}})
+    cfg = WeftConfig.model_validate({"site": {"url": "https://e.com"}})
     report = run_security_scan(cfg, tmp_path)
     assert report.blocked  # nothing valid to publish
     checks = {n["check"] for n in report.coverage["not_executed"]}
@@ -171,6 +171,6 @@ def test_scan_without_build_reports_missing_stages(tmp_path):
 
 def test_config_rejects_credentials():
     with pytest.raises(ValueError, match="credential-like key"):
-        AgentWebConfig.model_validate({"site": {"url": "https://e.com"}, "crawl": {"api_key": "x"}})
+        WeftConfig.model_validate({"site": {"url": "https://e.com"}, "crawl": {"api_key": "x"}})
     with pytest.raises(ValueError):
-        AgentWebConfig.model_validate({"site": {"url": "https://user:pw@e.com"}})
+        WeftConfig.model_validate({"site": {"url": "https://user:pw@e.com"}})

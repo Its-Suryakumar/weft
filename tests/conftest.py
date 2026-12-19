@@ -10,18 +10,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "examples"))
 
 from sitekit import Site  # noqa: E402
 
-from agentweb import AgentWeb  # noqa: E402
-from agentweb.config import AgentWebConfig  # noqa: E402
+from weft import Weft  # noqa: E402
+from weft.config import WeftConfig  # noqa: E402
 
 
-def make_config(base: str, **overrides) -> AgentWebConfig:
+def make_config(base: str, **overrides) -> WeftConfig:
     data = {"site": {"url": base}, "crawl": {"requests_per_second": 20}}
     for key, value in overrides.items():
         if isinstance(value, dict) and isinstance(data.get(key), dict):
             data[key] = {**data[key], **value}
         else:
             data[key] = value
-    return AgentWebConfig.model_validate(data)
+    return WeftConfig.model_validate(data)
 
 
 class Secrets:
@@ -48,11 +48,11 @@ def site() -> Site:
 
 @pytest.fixture
 def build_site(tmp_path: Path):
-    """Build the fixture site into tmp_path; returns (AgentWeb, Site)."""
+    """Build the fixture site into tmp_path; returns (Weft, Site)."""
 
-    def _build(site: Site | None = None, **overrides) -> tuple[AgentWeb, Site]:
+    def _build(site: Site | None = None, **overrides) -> tuple[Weft, Site]:
         site = site or Site()
-        aw = AgentWeb(config=make_config(site.base, **overrides), base_dir=tmp_path, client=site.client())
+        aw = Weft(config=make_config(site.base, **overrides), base_dir=tmp_path, client=site.client())
         aw.build()
         return aw, site
 

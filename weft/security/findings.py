@@ -32,7 +32,7 @@ class Confidence(str, Enum):
 
 class Stage(str, Enum):
     SOURCE = "source"  # raw HTML fetched from the website
-    GENERATED = "generated"  # the AgentWeb representation that would be published
+    GENERATED = "generated"  # the WEFT representation that would be published
 
 
 class Location(BaseModel):

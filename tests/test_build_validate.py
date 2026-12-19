@@ -7,11 +7,11 @@ import jsonschema
 import pytest
 from sitekit import Site
 
-from agentweb.schemas.export import render
-from agentweb.schemas.representation import DOCUMENT_MODELS
-from agentweb.validation.validator import validate_output
+from weft.schemas.export import render
+from weft.schemas.representation import DOCUMENT_MODELS
+from weft.validation.validator import validate_output
 
-WK = ".well-known/agentweb"
+WK = ".well-known/weft"
 
 
 def _json(path: Path):
@@ -21,14 +21,14 @@ def _json(path: Path):
 def test_build_writes_expected_layout(build_site, tmp_path):
     aw, _ = build_site()
     out = aw.output_dir
-    manifest = _json(out / ".well-known/agentweb.json")
+    manifest = _json(out / ".well-known/weft.json")
     assert manifest["type"] == "manifest" and manifest["resources"]["pages"]["count"] == 7
     assert manifest["site"]["name"] == "Jane Doe"
     pages = sorted(p.relative_to(out / WK / "pages").as_posix() for p in (out / WK / "pages").rglob("*.json"))
     assert pages == ["about.json", "contact.json", "experience.json", "home.json", "projects.json",
                      "projects/project-a.json", "projects/project-b.json"]
-    assert not (out / ".agentweb").exists(), "workspace must not be inside the output"
-    assert (tmp_path / ".agentweb" / "build.json").is_file()
+    assert not (out / ".weft").exists(), "workspace must not be inside the output"
+    assert (tmp_path / ".weft" / "build.json").is_file()
 
 
 def test_hierarchy_and_link_resolution(build_site):
@@ -58,7 +58,7 @@ def test_provenance_and_freshness(build_site):
 def test_outputs_validate_against_published_json_schemas(build_site):
     aw, _ = build_site()
     out = aw.output_dir
-    docs = {"manifest": [out / ".well-known/agentweb.json"], "site-map": [out / WK / "site-map.json"],
+    docs = {"manifest": [out / ".well-known/weft.json"], "site-map": [out / WK / "site-map.json"],
             "page": list((out / WK / "pages").rglob("*.json"))}
     for name, paths in docs.items():
         schema = json.loads(render(name))
@@ -69,7 +69,7 @@ def test_outputs_validate_against_published_json_schemas(build_site):
 def test_committed_schemas_are_in_sync():
     spec = Path(__file__).parent.parent / "specification" / "schemas"
     for name in DOCUMENT_MODELS:
-        assert (spec / f"{name}.schema.json").read_text() == render(name), f"run `agentweb schema` ({name})"
+        assert (spec / f"{name}.schema.json").read_text() == render(name), f"run `weft schema` ({name})"
 
 
 def test_content_is_reproducible(build_site, tmp_path):
@@ -119,12 +119,12 @@ def test_validator_detects_tampering(build_site, mutate, code):
 
 def test_validator_rejects_unknown_fields_and_escaping_hrefs(build_site):
     aw, _ = build_site()
-    mpath = aw.output_dir / ".well-known/agentweb.json"
+    mpath = aw.output_dir / ".well-known/weft.json"
     manifest = _json(mpath)
     manifest["resources"]["site_map"]["href"] = "../../etc/passwd"
     mpath.write_text(json.dumps(manifest))
     assert "bad_reference" in {e.code for e in validate_output(aw.output_dir).errors}
-    manifest["resources"]["site_map"]["href"] = "agentweb/site-map.json"
+    manifest["resources"]["site_map"]["href"] = "weft/site-map.json"
     manifest["debug_token"] = "x"
     mpath.write_text(json.dumps(manifest))
     assert "schema" in {e.code for e in validate_output(aw.output_dir).errors}
@@ -133,13 +133,13 @@ def test_validator_rejects_unknown_fields_and_escaping_hrefs(build_site):
 def test_builder_refuses_to_overwrite_foreign_directory(tmp_path):
     from conftest import make_config
 
-    from agentweb import AgentWeb
+    from weft import Weft
 
-    (tmp_path / "agentweb-output").mkdir()
-    (tmp_path / "agentweb-output" / "precious.txt").write_text("keep me")
+    (tmp_path / "weft-output").mkdir()
+    (tmp_path / "weft-output" / "precious.txt").write_text("keep me")
     site = Site()
-    aw = AgentWeb(config=make_config(site.base), base_dir=tmp_path, client=site.client())
+    aw = Weft(config=make_config(site.base), base_dir=tmp_path, client=site.client())
     with pytest.raises(RuntimeError, match="refusing to overwrite"):
         aw.build()
-    assert (tmp_path / "agentweb-output" / "precious.txt").read_text() == "keep me"
-    assert not list(tmp_path.glob(".agentweb-staging-*")), "staging dir must be cleaned up"
+    assert (tmp_path / "weft-output" / "precious.txt").read_text() == "keep me"
+    assert not list(tmp_path.glob(".weft-staging-*")), "staging dir must be cleaned up"

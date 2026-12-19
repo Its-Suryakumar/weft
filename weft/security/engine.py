@@ -12,7 +12,7 @@ path is classified as non-public appears in the representation.
 The gate blocks on unaccepted *generated*-stage findings at or above
 ``security.block_on`` (default ``critical``). Source-only findings are
 reported but do not block unless ``block_on_source_findings`` is set, because
-they describe the existing website rather than what AgentWeb would publish.
+they describe the existing website rather than what WEFT would publish.
 """
 
 from __future__ import annotations
@@ -26,11 +26,11 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from agentweb import __version__
-from agentweb.config import AgentWebConfig
-from agentweb.generation.builder import BUILD_MARKER
-from agentweb.schemas.representation import Classification
-from agentweb.security.findings import (
+from weft import __version__
+from weft.config import WeftConfig
+from weft.generation.builder import BUILD_MARKER
+from weft.schemas.representation import Classification
+from weft.security.findings import (
     Confidence,
     Finding,
     Location,
@@ -40,8 +40,8 @@ from agentweb.security.findings import (
     redact,
     value_hash,
 )
-from agentweb.security.scanners.builtin import RULESET_VERSION, Match, all_rules, scan_text
-from agentweb.validation.validator import validate_output
+from weft.security.scanners.builtin import RULESET_VERSION, Match, all_rules, scan_text
+from weft.validation.validator import validate_output
 
 REPORT_VERSION = "0.1"
 MAX_SCAN_BYTES = 10_000_000
@@ -152,7 +152,7 @@ def _short(value: str, limit: int = 120) -> str:
 def _scan_sources(workspace: Path, findings: list[Finding], executed: list[str], not_executed: list[dict]) -> None:
     record_path = workspace / "build.json"
     if not record_path.is_file():
-        not_executed.append({"check": "source-stage-scan", "reason": "No build record found; run `agentweb build` first."})
+        not_executed.append({"check": "source-stage-scan", "reason": "No build record found; run `weft build` first."})
         return
     record = json.loads(record_path.read_text(encoding="utf-8"))
     scanned = 0
@@ -191,8 +191,8 @@ def _scan_generated(output_dir: Path, findings: list[Finding], executed: list[st
     executed.append(f"generated-stage-scan ({count} representation files, every JSON string and key)")
 
 
-def _check_classification(config: AgentWebConfig, output_dir: Path, findings: list[Finding], executed: list[str]) -> None:
-    site_map = output_dir / ".well-known/agentweb/site-map.json"
+def _check_classification(config: WeftConfig, output_dir: Path, findings: list[Finding], executed: list[str]) -> None:
+    site_map = output_dir / ".well-known/weft/site-map.json"
     if not site_map.is_file():
         return
     data = json.loads(site_map.read_text(encoding="utf-8"))
@@ -205,7 +205,7 @@ def _check_classification(config: AgentWebConfig, output_dir: Path, findings: li
                 rule_id="classified-content-published", category="access_boundary",
                 title=f"Page classified '{level.value}' is present in the representation",
                 severity=Severity.CRITICAL, confidence=Confidence.HIGH, stage=Stage.GENERATED,
-                location=Location(file=f".well-known/agentweb/{entry.get('href', '')}", url=entry["url"]),
+                location=Location(file=f".well-known/weft/{entry.get('href', '')}", url=entry["url"]),
                 evidence=path, value_sha256=vh,
                 impact="Content the developer classified as non-public would be exposed to agents.",
                 remediation="Rebuild so the page is excluded, or correct the classification rules.",
@@ -230,7 +230,7 @@ def _dedupe(findings: list[Finding]) -> list[Finding]:
     return list(seen.values())
 
 
-def _apply_acceptances(config: AgentWebConfig, findings: list[Finding], today: date) -> None:
+def _apply_acceptances(config: WeftConfig, findings: list[Finding], today: date) -> None:
     accepted = {a.fingerprint: a for a in config.security.accepted_risks}
     for f in findings:
         risk = accepted.get(f.fingerprint)
@@ -243,7 +243,7 @@ def _apply_acceptances(config: AgentWebConfig, findings: list[Finding], today: d
         f.acceptance_justification = f"{risk.justification} (approved by {risk.approved_by})"
 
 
-def evaluate_gate(config: AgentWebConfig, findings: list[Finding], validation_ok: bool) -> GateDecision:
+def evaluate_gate(config: WeftConfig, findings: list[Finding], validation_ok: bool) -> GateDecision:
     threshold = Severity(config.security.block_on)
     gate = GateDecision(
         decision="pass", block_on=threshold.value, block_on_source_findings=config.security.block_on_source_findings
@@ -269,7 +269,7 @@ def evaluate_gate(config: AgentWebConfig, findings: list[Finding], validation_ok
 
 
 def run_security_scan(
-    config: AgentWebConfig, base_dir: str | Path = ".", now: datetime | None = None, write: bool = True
+    config: WeftConfig, base_dir: str | Path = ".", now: datetime | None = None, write: bool = True
 ) -> SecurityReport:
     base = Path(base_dir)
     now = now or datetime.now(timezone.utc)
@@ -301,7 +301,7 @@ def run_security_scan(
         "accepted": sum(1 for f in findings if f.accepted),
     }
     report = SecurityReport(
-        tool={"name": "agentweb", "version": __version__, "ruleset": f"builtin {RULESET_VERSION}",
+        tool={"name": "weft", "version": __version__, "ruleset": f"builtin {RULESET_VERSION}",
               "rule_count": len(all_rules())},
         generated_at=now,
         target={"site_url": config.site.url, "output_dir": config.output.directory},
@@ -313,7 +313,7 @@ def run_security_scan(
         gate=gate,
     )
     if write:
-        from agentweb.security.reporting import write_reports
+        from weft.security.reporting import write_reports
 
         write_reports(report, config, base)
     return report

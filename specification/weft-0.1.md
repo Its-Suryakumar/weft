@@ -1,22 +1,22 @@
-# AgentWeb representation format, version 0.1 (draft)
+# WEFT representation format, version 0.1 (draft)
 
 Status: **draft**. Breaking changes are expected before 1.0. The normative
 JSON Schemas are in [`schemas/`](schemas/) and are generated from
-`agentweb/schemas/representation.py`.
+`weft/schemas/representation.py`.
 
 ## 1. Discovery
 
 A site publishes a manifest at:
 
 ```
-/.well-known/agentweb.json
+/.well-known/weft.json
 ```
 
 All other resources are referenced from the manifest with **relative URI
 references**, resolved against the URL of the document that contains them
 (RFC 3986 §5). A consumer needs only the site origin.
 
-> `agentweb.json` is not registered with IANA (RFC 8615). Registration is an
+> `weft.json` is not registered with IANA (RFC 8615). Registration is an
 > open item; see `docs/architecture.md`. Some static hosts ignore
 > dot-directories by default (for example GitHub Pages with Jekyll needs a
 > `.nojekyll` file).
@@ -24,9 +24,9 @@ references**, resolved against the URL of the document that contains them
 Default layout:
 
 ```
-/.well-known/agentweb.json                   manifest
-/.well-known/agentweb/site-map.json          site map
-/.well-known/agentweb/pages/<page_id>.json   one document per page
+/.well-known/weft.json                   manifest
+/.well-known/weft/site-map.json          site map
+/.well-known/weft/pages/<page_id>.json   one document per page
 ```
 
 Documents are UTF-8 JSON served as `application/json`.
@@ -44,7 +44,7 @@ origin serving the files (HTTPS). Signatures are out of scope for 0.1.
 
 | Field | Meaning |
 |---|---|
-| `agentweb_version` | Format version, `"0.1"`. |
+| `weft_version` | Format version, `"0.1"`. |
 | `site` | `url`, optional `name`, `description`, `language`. |
 | `generator` | Tool name and version. |
 | `generated_at` | RFC 3339 timestamp of the build. |

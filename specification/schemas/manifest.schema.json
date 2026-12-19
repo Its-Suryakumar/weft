@@ -45,8 +45,8 @@
       "additionalProperties": false,
       "properties": {
         "name": {
-          "const": "agentweb",
-          "default": "agentweb",
+          "const": "weft",
+          "default": "weft",
           "title": "Name",
           "type": "string"
         },
@@ -183,10 +183,6 @@
     "access": {
       "$ref": "#/$defs/Access"
     },
-    "agentweb_version": {
-      "title": "Agentweb Version",
-      "type": "string"
-    },
     "capabilities": {
       "items": {
         "type": "string"
@@ -216,16 +212,20 @@
       "default": "manifest",
       "title": "Type",
       "type": "string"
+    },
+    "weft_version": {
+      "title": "Weft Version",
+      "type": "string"
     }
   },
   "required": [
-    "agentweb_version",
+    "weft_version",
     "site",
     "generator",
     "generated_at",
     "resources",
     "capabilities"
   ],
-  "title": "AgentWeb manifest (format 0.1)",
+  "title": "WEFT manifest (format 0.1)",
   "type": "object"
 }

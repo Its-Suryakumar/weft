@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from agentweb import SPEC_VERSION
-from agentweb.schemas.representation import DOCUMENT_MODELS
+from weft import SPEC_VERSION
+from weft.schemas.representation import DOCUMENT_MODELS
 
 SCHEMA_BASE = "https://github.com/Its-Suryakumar/agentweb/blob/main/specification/schemas"
 
@@ -18,7 +18,7 @@ def schema_for(name: str) -> dict[str, Any]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{SCHEMA_BASE}/{name}.schema.json",
-        "title": f"AgentWeb {name} (format {SPEC_VERSION})",
+        "title": f"WEFT {name} (format {SPEC_VERSION})",
         **{k: v for k, v in schema.items() if k != "title"},
     }
 

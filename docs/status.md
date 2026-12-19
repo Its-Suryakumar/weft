@@ -7,16 +7,16 @@ stated otherwise.
 
 | # | Criterion | Status | Evidence / gap |
 |---|---|---|---|
-| 1 | Install AgentWeb | ✅ | `pip install -e .`; `agentweb` console script. Not yet on PyPI. |
-| 2 | Provide an authorised website URL | ✅ | `agentweb init --url`. |
+| 1 | Install WEFT | ✅ | `pip install -e .`; `weft` console script. Not yet on PyPI. |
+| 2 | Provide an authorised website URL | ✅ | `weft init --url`. |
 | 3 | Discover eligible pages | ✅ | Sitemaps, links, seed URLs, robots.txt, scope (`tests/test_discovery.py`). |
 | 4 | Extract and preserve original content | ✅ | `tests/test_extraction.py`. HTTP-only, no JS rendering. |
 | 5 | Generate a structured representation | ✅ | `tests/test_build_validate.py`. |
 | 6 | Validate it | ✅ | Schemas, digests, references, hierarchy, unexpected files. |
 | 7 | Deterministic security checks | ✅ | Built-in rules over source and generated stages (`tests/test_security.py`). |
 | 8 | Detect and prevent confirmed leaks | ✅ | Gate blocks; publish writes nothing (`test_publish_blocked_on_leak_writes_nothing`). |
-| 9 | Separate security report | ✅ | JSON + SARIF in `.agentweb/reports/`. **HTML report not implemented.** |
-| 10 | Publish approved resources over HTTP | ✅ | Approved snapshot + `agentweb serve`. |
+| 9 | Separate security report | ✅ | JSON + SARIF in `.weft/reports/`. **HTML report not implemented.** |
+| 10 | Publish approved resources over HTTP | ✅ | Approved snapshot + `weft serve`. |
 | 11 | Independent agent discovers and consumes | ✅ (deterministic agent) | `examples/agent_client.py`, stdlib only, real sockets. **No LLM-based agent tested yet.** |
 | 12 | Reproducible through automated tests | ✅ | 74 tests; CI workflow included. |
 | — | Works on an actual website | ⚠️ **Not yet demonstrated** | Every run so far used the synthetic fixture site over HTTP. This environment's network policy blocks arbitrary sites. A real authorised site still has to be run. |
@@ -31,7 +31,7 @@ stated otherwise.
 | M4 Security foundation | ✅ |
 | M5 Agent access | ✅ HTTP. ❌ MCP adapter not started |
 | M6 AI integration | ❌ not started (see architecture critique items 5 and 6) |
-| M7 Verification | ⚠️ partial: tests and synthetic security cases done. Real-site run and HTML-vs-AgentWeb benchmark not done |
+| M7 Verification | ⚠️ partial: tests and synthetic security cases done. Real-site run and HTML-vs-WEFT benchmark not done |
 
 ## Not implemented (known)
 

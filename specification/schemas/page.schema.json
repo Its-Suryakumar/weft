@@ -512,10 +512,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
-    "agentweb_version": {
-      "title": "Agentweb Version",
-      "type": "string"
-    },
     "children": {
       "items": {
         "maxLength": 200,
@@ -652,15 +648,19 @@
     "url": {
       "title": "Url",
       "type": "string"
+    },
+    "weft_version": {
+      "title": "Weft Version",
+      "type": "string"
     }
   },
   "required": [
-    "agentweb_version",
+    "weft_version",
     "id",
     "url",
     "source",
     "freshness"
   ],
-  "title": "AgentWeb page (format 0.1)",
+  "title": "WEFT page (format 0.1)",
   "type": "object"
 }

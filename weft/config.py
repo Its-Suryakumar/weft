@@ -1,4 +1,4 @@
-"""Developer-controlled configuration (``agentweb.yaml``).
+"""Developer-controlled configuration (``weft.yaml``).
 
 Credentials are deliberately not part of this model: any key that looks like a
 credential is rejected so secrets never end up in a source-controlled file
@@ -16,9 +16,9 @@ from urllib.parse import urlsplit
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from agentweb.schemas.representation import Classification
+from weft.schemas.representation import Classification
 
-DEFAULT_CONFIG_FILE = "agentweb.yaml"
+DEFAULT_CONFIG_FILE = "weft.yaml"
 _CREDENTIAL_KEY = re.compile(r"(password|passwd|secret|token|api[_-]?key|credential)", re.I)
 
 
@@ -53,7 +53,7 @@ class CrawlConfig(_Strict):
     timeout_seconds: float = Field(default=15.0, gt=0, le=120)
     max_response_bytes: int = Field(default=5_000_000, ge=10_000)
     max_redirects: int = Field(default=5, ge=0, le=10)
-    user_agent: str = "AgentWebBot/0.1 (+https://github.com/Its-Suryakumar/agentweb)"
+    user_agent: str = "WeftBot/0.1 (+https://github.com/Its-Suryakumar/agentweb)"
     drop_query_params: list[str] = Field(
         default_factory=lambda: ["utm_*", "fbclid", "gclid", "mc_cid", "mc_eid", "ref"]
     )
@@ -65,9 +65,9 @@ class ClassificationRule(_Strict):
 
 
 class OutputConfig(_Strict):
-    directory: str = "agentweb-output"
-    public_directory: str = "agentweb-public"
-    workspace: str = ".agentweb"
+    directory: str = "weft-output"
+    public_directory: str = "weft-public"
+    workspace: str = ".weft"
 
 
 class AcceptedRisk(_Strict):
@@ -94,7 +94,7 @@ class SecurityConfig(_Strict):
         return v.lower()
 
 
-class AgentWebConfig(_Strict):
+class WeftConfig(_Strict):
     site: SiteConfig
     crawl: CrawlConfig = Field(default_factory=CrawlConfig)
     classification: list[ClassificationRule] = Field(default_factory=list)
@@ -109,7 +109,7 @@ class AgentWebConfig(_Strict):
                 for key, value in node.items():
                     if isinstance(key, str) and _CREDENTIAL_KEY.search(key):
                         raise ValueError(
-                            f"credential-like key '{path}{key}' is not allowed in agentweb.yaml; "
+                            f"credential-like key '{path}{key}' is not allowed in weft.yaml; "
                             "use environment variables instead"
                         )
                     walk(value, f"{path}{key}.")
@@ -130,9 +130,9 @@ class AgentWebConfig(_Strict):
         return result
 
 
-def load_config(path: str | Path = DEFAULT_CONFIG_FILE) -> AgentWebConfig:
+def load_config(path: str | Path = DEFAULT_CONFIG_FILE) -> WeftConfig:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    return AgentWebConfig.model_validate(data)
+    return WeftConfig.model_validate(data)
 
 
 def render_default_config(url: str, name: str | None = None) -> str:
@@ -140,11 +140,11 @@ def render_default_config(url: str, name: str | None = None) -> str:
         "site": {"url": url, **({"name": name} if name else {})},
         "crawl": {"max_pages": 200, "requests_per_second": 2.0, "include": [], "exclude": []},
         "classification": [],
-        "output": {"directory": "agentweb-output", "public_directory": "agentweb-public"},
+        "output": {"directory": "weft-output", "public_directory": "weft-public"},
         "security": {"block_on": "critical", "accepted_risks": []},
     }
     header = (
-        "# AgentWeb configuration. Never put credentials in this file.\n"
+        "# WEFT configuration. Never put credentials in this file.\n"
         "# Only crawl sites you own or are authorised to process.\n"
     )
     return header + yaml.safe_dump(cfg, sort_keys=False)

@@ -7,20 +7,20 @@ from typing import TYPE_CHECKING
 
 import httpx
 
-from agentweb.config import AgentWebConfig, CrawlConfig, SiteConfig, load_config
+from weft.config import WeftConfig, CrawlConfig, SiteConfig, load_config
 
 if TYPE_CHECKING:
-    from agentweb.discovery.crawler import CrawlResult
-    from agentweb.generation.builder import BuildResult
-    from agentweb.publishing.publisher import PublishResult
-    from agentweb.security.engine import SecurityReport
-    from agentweb.validation.validator import ValidationReport
+    from weft.discovery.crawler import CrawlResult
+    from weft.generation.builder import BuildResult
+    from weft.publishing.publisher import PublishResult
+    from weft.security.engine import SecurityReport
+    from weft.validation.validator import ValidationReport
 
 
-class AgentWeb:
-    """Run the AgentWeb pipeline from Python.
+class Weft:
+    """Run the WEFT pipeline from Python.
 
-    >>> site = AgentWeb(url="https://example.com")          # doctest: +SKIP
+    >>> site = Weft(url="https://example.com")          # doctest: +SKIP
     >>> site.discover(); site.generate(); site.validate()    # doctest: +SKIP
     >>> report = site.security_scan()                        # doctest: +SKIP
     """
@@ -29,7 +29,7 @@ class AgentWeb:
         self,
         url: str | None = None,
         *,
-        config: AgentWebConfig | None = None,
+        config: WeftConfig | None = None,
         config_path: str | Path | None = None,
         base_dir: str | Path = ".",
         client: httpx.Client | None = None,
@@ -38,7 +38,7 @@ class AgentWeb:
             if config_path is not None:
                 config = load_config(config_path)
             elif url is not None:
-                config = AgentWebConfig(site=SiteConfig(url=url), crawl=CrawlConfig())
+                config = WeftConfig(site=SiteConfig(url=url), crawl=CrawlConfig())
             else:
                 raise ValueError("provide url, config or config_path")
         self.config = config
@@ -57,14 +57,14 @@ class AgentWeb:
 
     def discover(self) -> CrawlResult:
         """Crawl the site (discovery + fetching) within the configured scope."""
-        from agentweb.discovery.crawler import Crawler
+        from weft.discovery.crawler import Crawler
 
         self.crawl_result = Crawler(self.config.site.url, self.config.crawl, client=self._client).crawl()
         return self.crawl_result
 
     def generate(self) -> BuildResult:
         """Extract content and write the representation to the output directory."""
-        from agentweb.generation.builder import RepresentationBuilder
+        from weft.generation.builder import RepresentationBuilder
 
         if self.crawl_result is None:
             self.discover()
@@ -77,16 +77,16 @@ class AgentWeb:
         return self.generate()
 
     def validate(self) -> ValidationReport:
-        from agentweb.validation.validator import validate_output
+        from weft.validation.validator import validate_output
 
         return validate_output(self.output_dir)
 
     def security_scan(self) -> SecurityReport:
-        from agentweb.security.engine import run_security_scan
+        from weft.security.engine import run_security_scan
 
         return run_security_scan(self.config, self.base_dir)
 
     def publish(self, approved_by: str) -> PublishResult:
-        from agentweb.publishing.publisher import publish
+        from weft.publishing.publisher import publish
 
         return publish(self.config, self.base_dir, approved_by=approved_by)

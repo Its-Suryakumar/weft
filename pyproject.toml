@@ -3,14 +3,14 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentweb"
+name = "weft-tools"
 version = "0.1.0.dev0"
 description = "Website-to-agent representation toolkit with built-in security assurance."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "AgentWeb contributors" }]
+authors = [{ name = "WEFT contributors" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Programming Language :: Python :: 3",
@@ -30,10 +30,10 @@ dependencies = [
 dev = ["pytest>=8", "jsonschema>=4.21"]
 
 [project.scripts]
-agentweb = "agentweb.cli.main:app"
+weft = "weft.cli.main:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["agentweb"]
+packages = ["weft"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
