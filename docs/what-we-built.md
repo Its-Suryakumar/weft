@@ -81,5 +81,5 @@ startup. Two things to know:
   `weft_tools` and the command `weft-tools`, so both projects can be installed
   together. See [naming.md](naming.md).
 
-The GitHub repository is still named `agentweb`. Renaming it to `weft` in the
-repository settings is safe: GitHub redirects the old URL.
+The GitHub repository was renamed from `agentweb` to `weft`; GitHub redirects
+the old URL.

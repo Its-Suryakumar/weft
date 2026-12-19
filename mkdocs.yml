@@ -1,6 +1,6 @@
 site_name: "WEFT: Web Extraction Framework for Tools"
 site_description: Structured, provenance-aware website representations for AI agents, with a security gate.
-repo_url: https://github.com/Its-Suryakumar/agentweb
+repo_url: https://github.com/Its-Suryakumar/weft
 edit_uri: blob/main/docs/
 docs_dir: docs
 strict: true

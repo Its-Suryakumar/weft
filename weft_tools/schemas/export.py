@@ -9,7 +9,7 @@ from typing import Any
 from weft_tools import SPEC_VERSION
 from weft_tools.schemas.representation import DOCUMENT_MODELS
 
-SCHEMA_BASE = "https://github.com/Its-Suryakumar/agentweb/blob/main/specification/schemas"
+SCHEMA_BASE = "https://github.com/Its-Suryakumar/weft/blob/main/specification/schemas"
 
 
 def schema_for(name: str) -> dict[str, Any]:

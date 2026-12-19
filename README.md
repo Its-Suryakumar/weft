@@ -45,7 +45,7 @@ You need Python 3.11 or newer, git, and on macOS or Linux, bash. On Windows,
 use WSL for the demo script.
 
 ```bash
-git clone https://github.com/Its-Suryakumar/agentweb.git weft
+git clone https://github.com/Its-Suryakumar/weft.git weft
 cd weft
 python3 -m venv .venv && . .venv/bin/activate
 pip install .
@@ -256,7 +256,8 @@ every option.
 The distribution and the command are `weft-tools`, and the import package is
 `weft_tools`. An unrelated PyPI project already uses `weft`, and the two can be
 installed side by side. The project was called AgentWeb until December 2026,
-and the repository is still named `agentweb`. Read
+and the repository was renamed from `agentweb` to `weft`; the old URL
+redirects. Read
 [docs/naming.md](docs/naming.md) for details.
 
 ## Development

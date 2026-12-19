@@ -57,7 +57,7 @@ class CrawlConfig(_Strict):
     timeout_seconds: float = Field(default=15.0, gt=0, le=120)
     max_response_bytes: int = Field(default=5_000_000, ge=10_000)
     max_redirects: int = Field(default=5, ge=0, le=10)
-    user_agent: str = "WeftBot/0.1 (+https://github.com/Its-Suryakumar/agentweb)"
+    user_agent: str = "WeftBot/0.1 (+https://github.com/Its-Suryakumar/weft)"
     drop_query_params: list[str] = Field(
         default_factory=lambda: ["utm_*", "fbclid", "gclid", "mc_cid", "mc_eid", "ref"]
     )

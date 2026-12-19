@@ -122,7 +122,7 @@ python benchmarks/site_validation/run.py --site pelican-blog --dir path/to/built
 The harness serves the directory on `127.0.0.1` and writes
 `<site>.summary.json` and `<site>.pages.json`. Generator configs and the
 blog's source posts are in
-[`sources/`](https://github.com/Its-Suryakumar/agentweb/tree/main/docs/test-runs/2026-12-19-multisite/sources).
+[`sources/`](https://github.com/Its-Suryakumar/weft/tree/main/docs/test-runs/2026-12-19-multisite/sources).
 The exact commands for every site are at the end of
 [the full report](test-runs/2026-12-19-multisite/README.md#reproduce). To
 measure the "before" state, run the same commands with `PYTHONPATH` pointing

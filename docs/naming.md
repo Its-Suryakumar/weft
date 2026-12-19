@@ -80,5 +80,5 @@ Nothing was published, and no name was reserved on PyPI.
 
 - Distribution name `weft-tools` is free on PyPI as of 19 December 2026 but
   is **not reserved**. Reserving it is a publishing decision for the owner.
-- The GitHub repository is still named `agentweb`. Renaming it is the
-  owner's decision. GitHub redirects old URLs after a rename.
+- The GitHub repository was renamed from `agentweb` to `weft` in December
+  2026. GitHub redirects the old URLs, including `git clone` and `git push`.

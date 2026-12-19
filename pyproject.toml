@@ -36,8 +36,8 @@ dev = ["pytest>=8", "jsonschema>=4.21", "ruff>=0.8", "mypy>=1.13", "types-PyYAML
 docs = ["mkdocs>=1.6"]
 
 [project.urls]
-Repository = "https://github.com/Its-Suryakumar/agentweb"
-Issues = "https://github.com/Its-Suryakumar/agentweb/issues"
+Repository = "https://github.com/Its-Suryakumar/weft"
+Issues = "https://github.com/Its-Suryakumar/weft/issues"
 
 # The import package and command are deliberately not `weft`: an unrelated
 # PyPI project already installs both (see docs/naming.md).

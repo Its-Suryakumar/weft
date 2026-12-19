@@ -21,13 +21,13 @@ personal data or other sensitive information.
 | See the raw test runs, with logs | [Test runs](test-runs/README.md) |
 | Understand design decisions and trade-offs | [Architecture and decisions](architecture.md) |
 | Check progress against the v1 success criteria | [Implementation status](status.md) |
-| Read the output format | [Format specification 0.1](https://github.com/Its-Suryakumar/agentweb/blob/main/specification/weft-0.1.md) |
-| Understand the security model | [SECURITY.md](https://github.com/Its-Suryakumar/agentweb/blob/main/SECURITY.md) |
+| Read the output format | [Format specification 0.1](https://github.com/Its-Suryakumar/weft/blob/main/specification/weft-0.1.md) |
+| Understand the security model | [SECURITY.md](https://github.com/Its-Suryakumar/weft/blob/main/SECURITY.md) |
 
 ## Quick start
 
 ```bash
-git clone https://github.com/Its-Suryakumar/agentweb.git weft && cd weft
+git clone https://github.com/Its-Suryakumar/weft.git weft && cd weft
 python3 -m venv .venv && . .venv/bin/activate        # Python 3.11+
 pip install .                                        # distribution: weft-tools (not on PyPI yet)
 bash examples/demo/demo.sh --with-leak               # the full demo, all on 127.0.0.1

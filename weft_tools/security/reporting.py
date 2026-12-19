@@ -84,7 +84,7 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
             "tool": {"driver": {
                 "name": "WEFT",
                 "version": __version__,
-                "informationUri": "https://github.com/Its-Suryakumar/agentweb",
+                "informationUri": "https://github.com/Its-Suryakumar/weft",
                 "rules": rules,
             }},
             "results": results,

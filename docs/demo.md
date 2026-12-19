@@ -8,7 +8,7 @@ nothing is crawled on the internet and nothing is deployed.
 ## Run it
 
 ```bash
-git clone https://github.com/Its-Suryakumar/agentweb.git weft && cd weft
+git clone https://github.com/Its-Suryakumar/weft.git weft && cd weft
 python3 -m venv .venv && . .venv/bin/activate      # Python 3.11 or newer
 pip install .
 bash examples/demo/demo.sh --with-leak
@@ -39,7 +39,7 @@ in another terminal, then type the commands in the table from an empty directory
 
 This was recorded on 2026-12-19 with `weft-tools 0.1.0.dev0`. Timestamps,
 fingerprints and the temporary directory name differ on each run. The same text is in
-[`examples/demo/expected-output.txt`](https://github.com/Its-Suryakumar/agentweb/blob/main/examples/demo/expected-output.txt).
+[`examples/demo/expected-output.txt`](https://github.com/Its-Suryakumar/weft/blob/main/examples/demo/expected-output.txt).
 
 ```text
 Demo workspace: /tmp/weft-demo.XXXXXX  (target site: http://127.0.0.1:8000/, a fictional bike shop)
