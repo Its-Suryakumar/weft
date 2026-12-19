@@ -220,16 +220,22 @@ def _check_classification(config: WeftConfig, output_dir: Path, findings: list[F
         level = config.classify(path)
         if level is not Classification.PUBLIC:
             vh = value_hash(entry["url"])
-            findings.append(Finding(
-                rule_id="classified-content-published", category="access_boundary",
-                title=f"Page classified '{level.value}' is present in the representation",
-                severity=Severity.CRITICAL, confidence=Confidence.HIGH, stage=Stage.GENERATED,
-                location=Location(file=f".well-known/weft/{entry.get('href', '')}", url=entry["url"]),
-                evidence=path, value_sha256=vh,
-                impact="Content the developer classified as non-public would be exposed to agents.",
-                remediation="Rebuild so the page is excluded, or correct the classification rules.",
-                fingerprint=fingerprint("classified-content-published", Stage.GENERATED, path, vh),
-            ))
+            findings.append(
+                Finding(
+                    rule_id="classified-content-published",
+                    category="access_boundary",
+                    title=f"Page classified '{level.value}' is present in the representation",
+                    severity=Severity.CRITICAL,
+                    confidence=Confidence.HIGH,
+                    stage=Stage.GENERATED,
+                    location=Location(file=f".well-known/weft/{entry.get('href', '')}", url=entry["url"]),
+                    evidence=path,
+                    value_sha256=vh,
+                    impact="Content the developer classified as non-public would be exposed to agents.",
+                    remediation="Rebuild so the page is excluded, or correct the classification rules.",
+                    fingerprint=fingerprint("classified-content-published", Stage.GENERATED, path, vh),
+                )
+            )
     executed.append("access-boundary-check (classification rules vs. published pages)")
 
 
@@ -264,9 +270,7 @@ def _apply_acceptances(config: WeftConfig, findings: list[Finding], today: date)
 
 def evaluate_gate(config: WeftConfig, findings: list[Finding], validation_ok: bool) -> GateDecision:
     threshold = Severity(config.security.block_on)
-    gate = GateDecision(
-        decision="pass", block_on=threshold.value, block_on_source_findings=config.security.block_on_source_findings
-    )
+    gate = GateDecision(decision="pass", block_on=threshold.value, block_on_source_findings=config.security.block_on_source_findings)
     if not validation_ok:
         gate.reasons.append("representation failed validation")
     for f in findings:
@@ -288,9 +292,7 @@ def evaluate_gate(config: WeftConfig, findings: list[Finding], validation_ok: bo
 # ---------------------------------------------------------------------- entry point
 
 
-def run_security_scan(
-    config: WeftConfig, base_dir: str | Path = ".", now: datetime | None = None, write: bool = True
-) -> SecurityReport:
+def run_security_scan(config: WeftConfig, base_dir: str | Path = ".", now: datetime | None = None, write: bool = True) -> SecurityReport:
     base = Path(base_dir)
     now = now or datetime.now(UTC)
     output_dir = base / config.output.directory
@@ -321,8 +323,7 @@ def run_security_scan(
         "accepted": sum(1 for f in findings if f.accepted),
     }
     report = SecurityReport(
-        tool={"name": "weft-tools", "version": __version__, "ruleset": f"builtin {RULESET_VERSION}",
-              "rule_count": len(all_rules())},
+        tool={"name": "weft-tools", "version": __version__, "ruleset": f"builtin {RULESET_VERSION}", "rule_count": len(all_rules())},
         generated_at=now,
         target={"site_url": config.site.url, "output_dir": config.output.directory},
         representation_digest=representation_digest(output_dir),

@@ -52,9 +52,7 @@ def normalize_url(url: str, base: str | None = None, drop_params: list[str] | No
 
     patterns = drop_params or []
     query_items = [
-        (k, v)
-        for k, v in parse_qsl(parts.query, keep_blank_values=True)
-        if not any(fnmatch.fnmatchcase(k.lower(), p) for p in patterns)
+        (k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not any(fnmatch.fnmatchcase(k.lower(), p) for p in patterns)
     ]
     query = urlencode(sorted(query_items))
     return urlunsplit((scheme, netloc, path, query, ""))

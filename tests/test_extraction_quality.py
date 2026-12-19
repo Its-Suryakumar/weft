@@ -170,10 +170,7 @@ def test_no_container_anchor_from_whole_page_wrappers():
 
 
 def test_container_anchor_never_drives_nav_mapping():
-    html = (
-        '<body><nav><a href="#exp">Exp</a></nav><main><section id="exp"><h2>Experience</h2><p>x</p>'
-        "<h3>Role</h3></section></main></body>"
-    )
+    html = '<body><nav><a href="#exp">Exp</a></nav><main><section id="exp"><h2>Experience</h2><p>x</p><h3>Role</h3></section></main></body>'
     ex = _ex(html)
     assert ex.navigation[0].section_id == "experience"
 
@@ -304,19 +301,20 @@ def test_modified_date_basis(meta, jsonld, http, sitemap, basis):
     if jsonld:
         graph = json.dumps({"@graph": [{"dateModified": jsonld}]})
         head += f'<script type="application/ld+json">{graph}</script>'
-    ex = _ex(f"<html><head>{head}</head><body><main><p>x</p></main></body></html>", http_last_modified=http,
-             sitemap_lastmod=sitemap)
+    ex = _ex(f"<html><head>{head}</head><body><main><p>x</p></main></body></html>", http_last_modified=http, sitemap_lastmod=sitemap)
     assert ex.source_modified_basis == basis
     assert (ex.source_modified_at is None) == (basis is None)
 
 
 def test_sitemap_lastmod_reaches_page_freshness(tmp_path):
-    site = MapSite({
-        "/": "<main><h1>Home</h1><a href='/a'>a</a></main>",
-        "/a": "<main><h1>A</h1></main>",
-        "/sitemap.xml": "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
-        "<url><loc>{{BASE}}/a</loc><lastmod>2026-11-30</lastmod></url></urlset>",
-    })
+    site = MapSite(
+        {
+            "/": "<main><h1>Home</h1><a href='/a'>a</a></main>",
+            "/a": "<main><h1>A</h1></main>",
+            "/sitemap.xml": "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
+            "<url><loc>{{BASE}}/a</loc><lastmod>2026-11-30</lastmod></url></urlset>",
+        }
+    )
     aw = Weft(config=make_config(site.base), base_dir=tmp_path, client=site.client())
     aw.build()
     page = json.loads((aw.output_dir / ".well-known/weft/pages/a.json").read_text())
@@ -356,12 +354,13 @@ def test_canonical_to_uncrawled_same_site_url_is_used(tmp_path):
 
 
 def test_pagination_canonicalised_to_page_one_keeps_both_pages(tmp_path):
-    site = MapSite({
-        "/": _page("Blog", extra="<p>first five posts</p><a href='/?page=2'>next</a>"),
-        "/?page=2": _page("Blog", canonical="{{BASE}}/", extra="<p>older posts six to ten</p>"),
-    })
-    aw = Weft(config=make_config(site.base, crawl={"use_sitemap": False, "drop_query_params": []}),
-              base_dir=tmp_path, client=site.client())
+    site = MapSite(
+        {
+            "/": _page("Blog", extra="<p>first five posts</p><a href='/?page=2'>next</a>"),
+            "/?page=2": _page("Blog", canonical="{{BASE}}/", extra="<p>older posts six to ten</p>"),
+        }
+    )
+    aw = Weft(config=make_config(site.base, crawl={"use_sitemap": False, "drop_query_params": []}), base_dir=tmp_path, client=site.client())
     result = aw.build()
     sm = json.loads((aw.output_dir / ".well-known/weft/site-map.json").read_text())
     assert len(sm["pages"]) == 2
@@ -393,8 +392,7 @@ def test_one_failing_page_does_not_abort_the_build(tmp_path, monkeypatch):
         return real(html, url, *args, **kwargs)
 
     monkeypatch.setattr(builder, "extract_page", flaky)
-    site = MapSite({"/": _page("Home", extra="<a href='/bad'>b</a><a href='/good'>g</a>"),
-                    "/bad": _page("Bad"), "/good": _page("Good")})
+    site = MapSite({"/": _page("Home", extra="<a href='/bad'>b</a><a href='/good'>g</a>"), "/bad": _page("Bad"), "/good": _page("Good")})
     aw = Weft(config=make_config(site.base, crawl={"use_sitemap": False}), base_dir=tmp_path, client=site.client())
     result = aw.build()
     assert result.page_count == 2
@@ -407,11 +405,13 @@ def test_one_failing_page_does_not_abort_the_build(tmp_path, monkeypatch):
 
 def test_trailing_slash_redirect_does_not_loop(tmp_path):
     """Directory-style sites redirect /docs to /docs/ (MkDocs, Hugo, Python's http.server)."""
-    site = MapSite({
-        "/": "<main><h1>Home</h1><a href='/docs'>Docs</a></main>",
-        "/docs": (301, {"location": "/docs/"}, b""),
-        "/docs/": "<main><h1>Docs</h1><p>Directory page.</p></main>",
-    })
+    site = MapSite(
+        {
+            "/": "<main><h1>Home</h1><a href='/docs'>Docs</a></main>",
+            "/docs": (301, {"location": "/docs/"}, b""),
+            "/docs/": "<main><h1>Docs</h1><p>Directory page.</p></main>",
+        }
+    )
     aw = Weft(config=make_config(site.base, crawl={"use_sitemap": False}), base_dir=tmp_path, client=site.client())
     crawl = aw.discover()
     assert {p.final_url for p in crawl.pages} == {site.base + "/", site.base + "/docs/"}
@@ -421,11 +421,13 @@ def test_trailing_slash_redirect_does_not_loop(tmp_path):
 
 
 def test_redirect_loop_is_reported_not_followed_forever(tmp_path):
-    site = MapSite({
-        "/": "<main><h1>Home</h1><a href='/a'>a</a></main>",
-        "/a": (302, {"location": "/b"}, b""),
-        "/b": (302, {"location": "/a"}, b""),
-    })
+    site = MapSite(
+        {
+            "/": "<main><h1>Home</h1><a href='/a'>a</a></main>",
+            "/a": (302, {"location": "/b"}, b""),
+            "/b": (302, {"location": "/a"}, b""),
+        }
+    )
     aw = Weft(config=make_config(site.base, crawl={"use_sitemap": False}), base_dir=tmp_path, client=site.client())
     crawl = aw.discover()
     assert [s.reason for s in crawl.skipped] == ["redirect_loop"]
@@ -518,8 +520,10 @@ def test_layout_lists_keep_their_headings():
 
 
 def test_short_static_page_is_not_flagged_as_javascript():
-    html = "<html><body><main><p>MIT License.</p></main><script src=a.js></script><script src=b.js></script>" \
-           "<script src=c.js></script></body></html>"
+    html = (
+        "<html><body><main><p>MIT License.</p></main><script src=a.js></script><script src=b.js></script>"
+        "<script src=c.js></script></body></html>"
+    )
     ex = _ex(html)
     assert not ex.likely_requires_javascript and not ex.warnings
 

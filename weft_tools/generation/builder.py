@@ -166,9 +166,7 @@ def _safe_replace_dir(target: Path, staged: Path) -> None:
         if not target.is_dir():
             raise RuntimeError(f"output path {target} exists and is not a directory")
         if any(target.iterdir()) and not (target / BUILD_MARKER).is_file():
-            raise RuntimeError(
-                f"refusing to overwrite {target}: it is not empty and was not created by WEFT"
-            )
+            raise RuntimeError(f"refusing to overwrite {target}: it is not empty and was not created by WEFT")
         shutil.rmtree(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(staged), str(target))
@@ -349,8 +347,7 @@ class RepresentationBuilder:
                     site_description = ex.description
                     site_language = ex.language
                     navigation = [
-                        NavItem(text=n.text, url=n.url, page_id=url_to_id.get(n.url.split("#", 1)[0]),
-                                section_id=n.section_id)
+                        NavItem(text=n.text, url=n.url, page_id=url_to_id.get(n.url.split("#", 1)[0]), section_id=n.section_id)
                         for n in ex.navigation
                     ]
 

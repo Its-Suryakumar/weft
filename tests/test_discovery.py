@@ -110,11 +110,13 @@ def test_crawl_unreachable_robots_disallows_everything():
 
 
 def test_crawl_noindex_and_nofollow():
-    site = Site(overrides={
-        "/": '<html><head><meta name="robots" content="noindex"></head><body><a href="/about">a</a></body></html>',
-        "/about": '<html><head><meta name="robots" content="nofollow"></head><body><main><h1>A</h1>'
-                  '<a href="/contact">c</a></main></body></html>',
-    })
+    site = Site(
+        overrides={
+            "/": '<html><head><meta name="robots" content="noindex"></head><body><a href="/about">a</a></body></html>',
+            "/about": '<html><head><meta name="robots" content="nofollow"></head><body><main><h1>A</h1>'
+            '<a href="/contact">c</a></main></body></html>',
+        }
+    )
     result = _crawl(site, use_sitemap=False)
     urls = {p.final_url for p in result.pages}
     assert "http://portfolio.test/" not in urls and "http://portfolio.test/" in result.noindex
@@ -129,8 +131,10 @@ def test_crawl_response_size_cap():
 
 
 def test_sitemap_entity_expansion_is_rejected():
-    bomb = ('<?xml version="1.0"?><!DOCTYPE lolz [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;&lol;">]>'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>&lol2;</loc></url></urlset>')
+    bomb = (
+        '<?xml version="1.0"?><!DOCTYPE lolz [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;&lol;">]>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>&lol2;</loc></url></urlset>'
+    )
     site = Site()
     original = site.respond
     site.respond = lambda p: (200, {"content-type": "application/xml"}, bomb.encode()) if p == "/sitemap.xml" else original(p)  # type: ignore[method-assign]

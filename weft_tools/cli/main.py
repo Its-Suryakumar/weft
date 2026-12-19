@@ -13,9 +13,12 @@ import typer
 from weft_tools import SPEC_VERSION, __version__
 from weft_tools.config import DEFAULT_CONFIG_FILE, WeftConfig, load_config, render_default_config
 
-app = typer.Typer(name="weft-tools",
-                  help="WEFT: make websites understandable to AI agents, and check what you expose.",
-                  no_args_is_help=True, add_completion=False)
+app = typer.Typer(
+    name="weft-tools",
+    help="WEFT: make websites understandable to AI agents, and check what you expose.",
+    no_args_is_help=True,
+    add_completion=False,
+)
 security_app = typer.Typer(help="Security assurance commands.", no_args_is_help=True)
 app.add_typer(security_app, name="security")
 
@@ -104,8 +107,7 @@ def validate(config: str = ConfigOpt, as_json: bool = typer.Option(False, "--jso
     else:
         for e in report.errors:
             typer.echo(f"error [{e.code}] {e.file or ''}: {e.message}", err=True)
-        typer.echo(f"{'valid' if report.ok else 'INVALID'}: {len(report.files_checked)} file(s) checked, "
-                   f"{len(report.errors)} error(s)")
+        typer.echo(f"{'valid' if report.ok else 'INVALID'}: {len(report.files_checked)} file(s) checked, {len(report.errors)} error(s)")
     raise typer.Exit(0 if report.ok else 1)
 
 

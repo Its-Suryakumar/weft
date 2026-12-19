@@ -25,8 +25,15 @@ def test_build_writes_expected_layout(build_site, tmp_path):
     assert manifest["type"] == "manifest" and manifest["resources"]["pages"]["count"] == 7
     assert manifest["site"]["name"] == "Jane Doe"
     pages = sorted(p.relative_to(out / WK / "pages").as_posix() for p in (out / WK / "pages").rglob("*.json"))
-    assert pages == ["about.json", "contact.json", "experience.json", "home.json", "projects.json",
-                     "projects/project-a.json", "projects/project-b.json"]
+    assert pages == [
+        "about.json",
+        "contact.json",
+        "experience.json",
+        "home.json",
+        "projects.json",
+        "projects/project-a.json",
+        "projects/project-b.json",
+    ]
     assert not (out / ".weft-tools").exists(), "workspace must not be inside the output"
     assert (tmp_path / ".weft-tools" / "build.json").is_file()
 
@@ -58,8 +65,11 @@ def test_provenance_and_freshness(build_site):
 def test_outputs_validate_against_published_json_schemas(build_site):
     aw, _ = build_site()
     out = aw.output_dir
-    docs = {"manifest": [out / ".well-known/weft.json"], "site-map": [out / WK / "site-map.json"],
-            "page": list((out / WK / "pages").rglob("*.json"))}
+    docs = {
+        "manifest": [out / ".well-known/weft.json"],
+        "site-map": [out / WK / "site-map.json"],
+        "page": list((out / WK / "pages").rglob("*.json")),
+    }
     for name, paths in docs.items():
         schema = json.loads(render(name))
         for path in paths:
@@ -104,8 +114,12 @@ def test_validator_passes_on_clean_build(build_site):
 @pytest.mark.parametrize(
     ("mutate", "code"),
     [
-        (lambda out: (out / WK / "pages/about.json").write_text(
-            (out / WK / "pages/about.json").read_text().replace("Education", "Edited")), "digest_mismatch"),
+        (
+            lambda out: (out / WK / "pages/about.json").write_text(
+                (out / WK / "pages/about.json").read_text().replace("Education", "Edited")
+            ),
+            "digest_mismatch",
+        ),
         (lambda out: (out / WK / "security-report.json").write_text("{}"), "unexpected_file"),
         (lambda out: (out / WK / "pages/contact.json").unlink(), "missing_file"),
     ],

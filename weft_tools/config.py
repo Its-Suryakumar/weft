@@ -58,9 +58,7 @@ class CrawlConfig(_Strict):
     max_response_bytes: int = Field(default=5_000_000, ge=10_000)
     max_redirects: int = Field(default=5, ge=0, le=10)
     user_agent: str = "WeftBot/0.1 (+https://github.com/Its-Suryakumar/weft)"
-    drop_query_params: list[str] = Field(
-        default_factory=lambda: ["utm_*", "fbclid", "gclid", "mc_cid", "mc_eid", "ref"]
-    )
+    drop_query_params: list[str] = Field(default_factory=lambda: ["utm_*", "fbclid", "gclid", "mc_cid", "mc_eid", "ref"])
 
 
 class ExtractionConfig(_Strict):
@@ -139,8 +137,7 @@ class WeftConfig(_Strict):
                 for key, value in node.items():
                     if isinstance(key, str) and _CREDENTIAL_KEY.search(key):
                         raise ValueError(
-                            f"credential-like key '{path}{key}' is not allowed in weft.yaml; "
-                            "use environment variables instead"
+                            f"credential-like key '{path}{key}' is not allowed in weft.yaml; use environment variables instead"
                         )
                     walk(value, f"{path}{key}.")
             elif isinstance(node, list):
@@ -173,8 +170,5 @@ def render_default_config(url: str, name: str | None = None) -> str:
         "output": {"directory": "weft-output", "public_directory": "weft-public"},
         "security": {"block_on": "critical", "accepted_risks": []},
     }
-    header = (
-        "# WEFT configuration. Never put credentials in this file.\n"
-        "# Only crawl sites you own or are authorised to process.\n"
-    )
+    header = "# WEFT configuration. Never put credentials in this file.\n# Only crawl sites you own or are authorised to process.\n"
     return header + yaml.safe_dump(cfg, sort_keys=False)

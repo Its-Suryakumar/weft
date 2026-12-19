@@ -108,9 +108,7 @@ class Section(StrictModel):
     id: str
     heading: str | None = None
     level: int = Field(ge=0, le=6)
-    anchor_url: str | None = Field(
-        default=None, description="Source URL with a fragment pointing at this section, when one exists."
-    )
+    anchor_url: str | None = Field(default=None, description="Source URL with a fragment pointing at this section, when one exists.")
     anchor_kind: Literal["heading", "container"] | None = Field(
         default=None,
         description="'heading': the fragment is the heading's own id. 'container': the heading has no id, so the "
@@ -129,9 +127,7 @@ class Link(StrictModel):
     kind: Literal["internal", "external"]
     rel: list[str] = Field(default_factory=list)
     section_id: str | None = None
-    target_page_id: str | None = Field(
-        default=None, description="Page id when the link resolves to a page in this representation."
-    )
+    target_page_id: str | None = Field(default=None, description="Page id when the link resolves to a page in this representation.")
 
 
 class MediaRef(StrictModel):
@@ -154,9 +150,7 @@ class Source(StrictModel):
 
 class Freshness(StrictModel):
     extracted_at: datetime
-    source_modified_at: datetime | None = Field(
-        default=None, description="When the source says the page last changed, if it says so."
-    )
+    source_modified_at: datetime | None = Field(default=None, description="When the source says the page last changed, if it says so.")
     source_modified_basis: Literal["meta", "json-ld", "http", "sitemap"] | None = Field(
         default=None,
         description="Where source_modified_at came from: article:modified_time meta tag, JSON-LD dateModified, "
@@ -181,9 +175,7 @@ class PageDocument(StrictModel):
     sections: list[Section] = Field(default_factory=list)
     links: list[Link] = Field(default_factory=list)
     media: list[MediaRef] = Field(default_factory=list)
-    meta: dict[str, str] = Field(
-        default_factory=dict, description="Allow-listed meta tags (Open Graph, author, ...)."
-    )
+    meta: dict[str, str] = Field(default_factory=dict, description="Allow-listed meta tags (Open Graph, author, ...).")
     structured_data: list[dict[str, Any]] = Field(
         default_factory=list, description="JSON-LD blocks authored by the site (provenance: source_structured_data)."
     )

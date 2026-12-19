@@ -106,8 +106,10 @@ def load_approved_files(config: WeftConfig, base_dir: str | Path = ".") -> dict[
         hint = ""
         legacy = base / LEGACY_WORKSPACE / APPROVAL_FILE
         if config.output.workspace != LEGACY_WORKSPACE and legacy.is_file():
-            hint = (f" (found {LEGACY_WORKSPACE}/{APPROVAL_FILE} from an older version: run "
-                    "`weft-tools publish` again, or set output.workspace: .weft in weft.yaml)")
+            hint = (
+                f" (found {LEGACY_WORKSPACE}/{APPROVAL_FILE} from an older version: run "
+                "`weft-tools publish` again, or set output.workspace: .weft in weft.yaml)"
+            )
         raise ApprovalError("no approval record found; run `weft-tools publish` first" + hint)
     approval = json.loads(approval_path.read_text(encoding="utf-8"))
     expected: dict[str, str] = approval["files"]

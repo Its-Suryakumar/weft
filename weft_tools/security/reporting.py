@@ -18,11 +18,18 @@ from weft_tools.security.findings import Severity, Stage
 from weft_tools.security.scanners.builtin import all_rules
 
 _SARIF_LEVEL = {
-    Severity.CRITICAL: "error", Severity.HIGH: "error", Severity.MEDIUM: "warning",
-    Severity.LOW: "note", Severity.INFO: "note",
+    Severity.CRITICAL: "error",
+    Severity.HIGH: "error",
+    Severity.MEDIUM: "warning",
+    Severity.LOW: "note",
+    Severity.INFO: "note",
 }
 _SECURITY_SEVERITY = {
-    Severity.CRITICAL: "9.5", Severity.HIGH: "8.0", Severity.MEDIUM: "5.5", Severity.LOW: "3.0", Severity.INFO: "0.0",
+    Severity.CRITICAL: "9.5",
+    Severity.HIGH: "8.0",
+    Severity.MEDIUM: "5.5",
+    Severity.LOW: "3.0",
+    Severity.INFO: "0.0",
 }
 
 
@@ -46,13 +53,15 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
         }
         for r in all_rules()
     ]
-    rules.append({
-        "id": "classified-content-published",
-        "name": "Classified content published",
-        "shortDescription": {"text": "Non-public page present in the representation"},
-        "help": {"text": "Rebuild so the page is excluded, or correct classification rules."},
-        "properties": {"category": "access_boundary", "security-severity": "9.5"},
-    })
+    rules.append(
+        {
+            "id": "classified-content-published",
+            "name": "Classified content published",
+            "shortDescription": {"text": "Non-public page present in the representation"},
+            "help": {"text": "Rebuild so the page is excluded, or correct classification rules."},
+            "properties": {"category": "access_boundary", "security-severity": "9.5"},
+        }
+    )
     results = []
     for f in report.findings:
         loc = f.location
@@ -80,15 +89,19 @@ def to_sarif(report: SecurityReport) -> dict[str, Any]:
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
-        "runs": [{
-            "tool": {"driver": {
-                "name": "WEFT",
-                "version": __version__,
-                "informationUri": "https://github.com/Its-Suryakumar/weft",
-                "rules": rules,
-            }},
-            "results": results,
-        }],
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "WEFT",
+                        "version": __version__,
+                        "informationUri": "https://github.com/Its-Suryakumar/weft",
+                        "rules": rules,
+                    }
+                },
+                "results": results,
+            }
+        ],
     }
 
 

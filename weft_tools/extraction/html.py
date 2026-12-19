@@ -36,21 +36,75 @@ from weft_tools.schemas.representation import (
 )
 
 REMOVE_TAGS = (
-    "script", "style", "noscript", "template", "iframe", "object", "embed", "svg", "canvas",
-    "form", "button", "input", "select", "textarea", "dialog", "head",
+    "script",
+    "style",
+    "noscript",
+    "template",
+    "iframe",
+    "object",
+    "embed",
+    "svg",
+    "canvas",
+    "form",
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "dialog",
+    "head",
 )
 CHROME_TAGS = ("nav", "header", "footer", "aside")
 INLINE_TAGS = {
-    "a", "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "dfn", "em", "i", "kbd", "label",
-    "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr", "del", "ins",
+    "a",
+    "abbr",
+    "b",
+    "bdi",
+    "bdo",
+    "br",
+    "cite",
+    "code",
+    "data",
+    "dfn",
+    "em",
+    "i",
+    "kbd",
+    "label",
+    "mark",
+    "q",
+    "s",
+    "samp",
+    "small",
+    "span",
+    "strong",
+    "sub",
+    "sup",
+    "time",
+    "u",
+    "var",
+    "wbr",
+    "del",
+    "ins",
 }
 BLOCK_HANDLED = {"p", "ul", "ol", "dl", "table", "pre", "blockquote", "img", "figure", "video", "audio", "hr"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 META_ALLOWLIST = {
-    "author", "keywords", "generator",
-    "og:title", "og:description", "og:type", "og:image", "og:site_name", "og:url", "og:locale",
-    "article:published_time", "article:modified_time", "article:author",
-    "twitter:card", "twitter:title", "twitter:description", "twitter:image",
+    "author",
+    "keywords",
+    "generator",
+    "og:title",
+    "og:description",
+    "og:type",
+    "og:image",
+    "og:site_name",
+    "og:url",
+    "og:locale",
+    "article:published_time",
+    "article:modified_time",
+    "article:author",
+    "twitter:card",
+    "twitter:title",
+    "twitter:description",
+    "twitter:image",
 }
 #: Deeper element nesting is read as one text block instead of being walked.
 MAX_WALK_DEPTH = 250
@@ -615,9 +669,9 @@ def extract_page(
     script_count = len(soup.find_all("script"))
     # Signals of a client-rendered app: an empty mount element, or a <noscript>
     # asking for JavaScript. Without one, a short page is just a short page.
-    spa_signal = any(
-        (el := soup.find(id=mount)) is not None and not el.get_text(strip=True) for mount in _SPA_MOUNT_IDS
-    ) or any("javascript" in ns.get_text().lower() for ns in soup.find_all("noscript"))
+    spa_signal = any((el := soup.find(id=mount)) is not None and not el.get_text(strip=True) for mount in _SPA_MOUNT_IDS) or any(
+        "javascript" in ns.get_text().lower() for ns in soup.find_all("noscript")
+    )
 
     # Remove non-content, hidden elements and comments before reading content.
     for comment in soup.find_all(string=lambda s: isinstance(s, Comment)):
@@ -673,10 +727,7 @@ def extract_page(
 
     # Content the site's navigation links to but that lives outside the chosen
     # root (for example a contact section inside <footer>) is still content.
-    extra_roots = [
-        t for t in targets
-        if t is not root and root not in t.parents and t not in root.parents
-    ]
+    extra_roots = [t for t in targets if t is not root and root not in t.parents and t not in root.parents]
     extra_roots = [t for t in extra_roots if not any(o in t.parents for o in extra_roots)]
 
     # Inside <main>/<article> only navigation and asides are chrome. At <body>
@@ -743,9 +794,7 @@ def extract_page(
         first_h1 = next((s.heading for s in builder.root.sections if s.level == 1), None)
         title = first_h1
 
-    likely_js = script_count >= 1 and (
-        builder.text_length == 0 or (builder.text_length < 200 and spa_signal)
-    )
+    likely_js = script_count >= 1 and (builder.text_length == 0 or (builder.text_length < 200 and spa_signal))
     if likely_js:
         warnings.append("likely_requires_javascript_rendering")
 

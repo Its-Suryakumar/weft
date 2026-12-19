@@ -30,8 +30,35 @@ from urllib.parse import urljoin
 
 WELL_KNOWN = "/.well-known/weft.json"
 _WORD = re.compile(r"[a-z0-9]+")
-_STOP = {"the", "a", "an", "is", "are", "of", "to", "in", "on", "and", "what", "where", "who", "did", "does",
-         "how", "which", "for", "with", "about", "me", "tell", "her", "his", "their", "jane", "doe"}
+_STOP = {
+    "the",
+    "a",
+    "an",
+    "is",
+    "are",
+    "of",
+    "to",
+    "in",
+    "on",
+    "and",
+    "what",
+    "where",
+    "who",
+    "did",
+    "does",
+    "how",
+    "which",
+    "for",
+    "with",
+    "about",
+    "me",
+    "tell",
+    "her",
+    "his",
+    "their",
+    "jane",
+    "doe",
+}
 
 
 @dataclass

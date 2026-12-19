@@ -170,8 +170,7 @@ def measure_page(raw_html: str, page: dict[str, Any], content_selector: str) -> 
     }
 
 
-def internal_link_accuracy(raw_html: str, page_url: str, page: dict[str, Any], content_selector: str,
-                           crawled: set[str]) -> dict[str, int]:
+def internal_link_accuracy(raw_html: str, page_url: str, page: dict[str, Any], content_selector: str, crawled: set[str]) -> dict[str, int]:
     soup = BeautifulSoup(raw_html, "html.parser")
     region = soup.select_one(content_selector) or soup
     host = urlsplit(page_url).netloc
@@ -198,8 +197,9 @@ def serve_directory(directory: Path, port: int) -> ThreadingHTTPServer:
     return httpd
 
 
-def run(site: str, base_url: str, content_selector: str, out_dir: Path, work_dir: Path,
-        config_overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+def run(
+    site: str, base_url: str, content_selector: str, out_dir: Path, work_dir: Path, config_overrides: dict[str, Any] | None = None
+) -> dict[str, Any]:
     cfg_data: dict[str, Any] = {"site": {"url": base_url}, "crawl": {"requests_per_second": 20, "max_pages": 500}}
     for key, value in (config_overrides or {}).items():
         cfg_data[key] = {**cfg_data.get(key, {}), **value}

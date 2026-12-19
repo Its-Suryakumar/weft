@@ -22,11 +22,21 @@ def harness():
 
 PAGE = {
     "sections": [
-        {"heading": "Title", "level": 1, "blocks": [{"type": "paragraph", "text": "Hello world."}], "sections": [
-            {"heading": "Part", "level": 2, "blocks": [
-                {"type": "list", "items": ["One"], "sublists": [[{"type": "list", "items": ["Deep"], "sublists": []}]]},
-            ], "sections": []},
-        ]},
+        {
+            "heading": "Title",
+            "level": 1,
+            "blocks": [{"type": "paragraph", "text": "Hello world."}],
+            "sections": [
+                {
+                    "heading": "Part",
+                    "level": 2,
+                    "blocks": [
+                        {"type": "list", "items": ["One"], "sublists": [[{"type": "list", "items": ["Deep"], "sublists": []}]]},
+                    ],
+                    "sections": [],
+                },
+            ],
+        },
     ],
     "links": [],
 }

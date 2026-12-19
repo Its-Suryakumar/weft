@@ -115,16 +115,14 @@ def test_stricter_threshold_blocks_high(build_site, secrets):
 def test_accepted_risk_requires_justification_and_can_expire(build_site, secrets):
     aw, _ = build_site(_leaky_site(f"<p>{secrets.aws_key_id}</p>"))
     blocking = aw.security_scan().gate.blocking_findings
-    risks = [{"fingerprint": fp, "justification": "Synthetic key used in a public tutorial", "approved_by": "owner"}
-             for fp in blocking]
+    risks = [{"fingerprint": fp, "justification": "Synthetic key used in a public tutorial", "approved_by": "owner"} for fp in blocking]
     base = aw.config.model_dump()
     aw.config = WeftConfig.model_validate({**base, "security": {"accepted_risks": risks}})
     report = aw.security_scan()
     assert not report.blocked and report.summary["accepted"] == len(blocking)
 
     expired = (date.today() - timedelta(days=1)).isoformat()
-    aw.config = WeftConfig.model_validate(
-        {**base, "security": {"accepted_risks": [{**r, "expires": expired} for r in risks]}})
+    aw.config = WeftConfig.model_validate({**base, "security": {"accepted_risks": [{**r, "expires": expired} for r in risks]}})
     assert aw.security_scan().blocked
 
     with pytest.raises(ValueError):
@@ -133,8 +131,7 @@ def test_accepted_risk_requires_justification_and_can_expire(build_site, secrets
 
 def test_classified_page_in_output_is_critical(build_site):
     aw, _ = build_site()  # built without classification rules
-    aw.config = WeftConfig.model_validate(
-        {**aw.config.model_dump(), "classification": [{"pattern": "/about", "level": "restricted"}]})
+    aw.config = WeftConfig.model_validate({**aw.config.model_dump(), "classification": [{"pattern": "/about", "level": "restricted"}]})
     report = aw.security_scan()
     assert report.blocked
     assert any(f.rule_id == "classified-content-published" for f in report.findings)
@@ -166,8 +163,7 @@ def test_fixture_site_findings(build_site):
 
 
 def test_reports_are_never_written_into_output(tmp_path):
-    cfg = WeftConfig.model_validate({"site": {"url": "https://e.com"},
-                                         "output": {"directory": "out", "workspace": "out/.weft-tools"}})
+    cfg = WeftConfig.model_validate({"site": {"url": "https://e.com"}, "output": {"directory": "out", "workspace": "out/.weft-tools"}})
     with pytest.raises(RuntimeError, match="refusing"):
         report_dir(cfg, tmp_path)
 
