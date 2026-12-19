@@ -1,8 +1,29 @@
 # WEFT: Web Extraction Framework for Tools
 
+[![CI](https://github.com/Its-Suryakumar/weft/actions/workflows/ci.yml/badge.svg)](https://github.com/Its-Suryakumar/weft/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)
+![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)
+
 **WEFT turns a website you own into structured, verifiable JSON that AI agents
 can read directly, and checks it for leaked secrets before anything is
 published.**
+
+<!-- Poster: add docs/assets/poster.png here when it is ready. -->
+
+**Contents:**
+- [The problem](#the-problem)
+- [What WEFT does](#what-weft-does)
+- [Quick start](#quick-start-about-2-minutes)
+- [What an agent receives](#what-an-agent-receives)
+- [Architecture](#architecture)
+- [Validation results](#validation-results)
+- [How WEFT compares](#how-weft-compares)
+- [Status](#status-implemented-partial-planned)
+- [Limitations](#limitations)
+- [FAQ](#faq)
+- [Roadmap](#roadmap)
+- [Documentation](#documentation)
 
 > **Status: pre-alpha, version 0.1.0.dev0.** The pipeline works end to end
 > and is covered by automated tests on Python 3.11–3.13. It has been
@@ -38,6 +59,12 @@ WEFT runs once, on the publisher's side:
 An agent then needs only your domain. It reads `/.well-known/weft.json`,
 picks a page from the site map and gets the exact section, with a link back
 to the source.
+
+**Who it's for:**
+- **Site and documentation owners** who want AI agents to read their content
+  accurately, without leaking what shouldn't be public.
+- **Agent builders** who want structured, citable site content instead of
+  scraped HTML.
 
 ## Quick start (about 2 minutes)
 
@@ -167,6 +194,21 @@ checked separately. No benchmark of agent answer quality or token use has been
 run yet. Read [Validation](docs/validation.md) for the method, all five sites
 and the limitations.
 
+## How WEFT compares
+
+This was checked in December 2026. These projects change quickly.
+
+| Approach | What it gives agents | How WEFT differs |
+|---|---|---|
+| Scraping and extractors (Trafilatura, Crawl4AI, Firecrawl) | Main content or Markdown, produced on the *consumer's* side | WEFT runs on the *publisher's* side and produces an approved, validated artefact with provenance and a security gate |
+| `llms.txt` | A hand-written Markdown index of key pages | WEFT generates full page structure, with hashes and source links, and needs no hand-written file |
+| MCP | A protocol for exposing resources and tools | Complementary: an MCP adapter for WEFT output is planned, not built |
+| NLWeb | A conversational query endpoint, usually backed by an LLM | WEFT publishes static, verbatim files, and no LLM is involved |
+| Secret scanners (Gitleaks, TruffleHog) | Credential detection in code and files | WEFT's gate understands the representation and the publishing boundary. External scanners are planned as adapters |
+
+[Architecture and decisions](docs/architecture.md#5-comparison-with-existing-work)
+has the longer comparison.
+
 ## Status: implemented, partial, planned
 
 | | Capability |
@@ -201,6 +243,41 @@ Read [docs/status.md](docs/status.md) for the detailed status.
   - A passing scan does not mean a site is secure.
 - **Prompt-injection detection is heuristic.** Treat all extracted text as data.
 - **The example agent is simple.** It matches keywords to headings, so questions that don't share words with a heading get a weaker answer.
+
+## FAQ
+
+**Does WEFT use AI or an LLM?**
+No. Every stage is deterministic code, and no content is sent to any model.
+
+**Can I run it on any website?**
+Run it only on sites you own or are authorised to process. It respects
+robots.txt, stays on one host and rate-limits its requests.
+
+**Does a passing security scan mean my site is safe?**
+No. The scan is defence in depth: it catches known secret formats and
+patterns, and it lists what it did not check.
+
+**Does it work on React, Vue or other single-page apps?**
+It works only when the server sends the content in the HTML. Pages that need
+JavaScript to render are detected and flagged, but not extracted yet.
+
+**Can I `pip install weft-tools`?**
+Not yet. Install from source as shown above. A PyPI release is planned.
+
+**Where do the files go?**
+WEFT writes them to `weft-public/.well-known/` on your machine. You choose
+whether to copy them to your web host; WEFT never deploys anything.
+
+## Roadmap
+
+Planned, in rough order. None of this exists yet.
+
+1. An agent benchmark comparing raw HTML, plain text and WEFT (answer accuracy, tokens, latency)
+2. Security hardening: SSRF and DNS-rebinding defences, adversarial fixtures, an optional Gitleaks adapter
+3. An optional MCP adapter (read-only, serving the approved snapshot)
+4. Optional browser rendering with Playwright for JavaScript-only pages
+5. Incremental sync (ETag and Last-Modified), snapshot history and rollback
+6. A PyPI release
 
 ## Python SDK
 
@@ -270,6 +347,8 @@ weft-tools schema                                    # regenerate JSON Schemas a
 ```
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution guidelines.
+Please report security problems privately, as [SECURITY.md](SECURITY.md)
+describes.
 
 ## License
 
